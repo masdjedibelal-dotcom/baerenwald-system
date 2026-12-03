@@ -992,7 +992,20 @@ export function AnfrageDetailClient({
             sheetTitle="Anfrage"
             primary={detailPrimary}
             secondary={detailSecondary}
-            menuItems={[vorgangMail.menuItem, ...statusMenuItems]}
+            menuItems={[
+              vorgangMail.menuItem,
+              // Vergangener Termin noch offen: „Kunde nicht erschienen“ nur im Menü, keine eigene Karte
+              ...(noShowTerminHinweis
+                ? [
+                    {
+                      label: 'Kunde nicht erschienen',
+                      icon: <MockIcon ctx="btn" n="phone-off" size={16} />,
+                      onClick: () => setStatusModalKind('nicht_erreichbar'),
+                    },
+                  ]
+                : []),
+              ...statusMenuItems,
+            ]}
           />
         ),
       }}
@@ -1010,16 +1023,6 @@ export function AnfrageDetailClient({
         onForceOpenHandled={() => setZusammenfuehrenOpen(false)}
         onDismissed={() => refresh()}
       />
-      {noShowTerminHinweis ? (
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded-card border border-border bg-muted/30 px-3 py-2.5">
-          <p className="text-[length:var(--fs-text)] text-muted">
-            Kunde nicht erschienen? „Nicht erreichbar“ als Kontaktversuch speichern.
-          </p>
-          <MockBtn kind="ghost" sm className="shrink-0" type="button" onClick={() => setStatusModalKind('nicht_erreichbar')}>
-            Nicht erreichbar
-          </MockBtn>
-        </div>
-      ) : null}
       <DetailShell
         groups={detailShellGroups}
         value={tab}
