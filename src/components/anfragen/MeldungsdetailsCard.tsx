@@ -93,10 +93,12 @@ export function MeldungsdetailsCard({ lead }: { lead: LeadDetail }) {
     null
   const freitext = freitextFromLead(lead)
   const fotos = useMemo(() => fotosFromLead(lead), [lead])
+  const fd = lead.funnel_daten && typeof lead.funnel_daten === 'object' && !Array.isArray(lead.funnel_daten) ? (lead.funnel_daten as Record<string, unknown>) : null
+  const leistung = typeof fd?.leistung_titel === 'string' && fd.leistung_titel.trim() ? fd.leistung_titel.trim() : null
   const [grossUrl, setGrossUrl] = useState<string | null>(null)
 
   const hatInhalt = Boolean(
-    situation || bereiche || umfang || zeitraum || dringlichkeit || freitext || fotos.length
+    leistung || situation || bereiche || umfang || zeitraum || dringlichkeit || freitext || fotos.length
   )
 
   if (!hatInhalt) return null
@@ -110,6 +112,7 @@ export function MeldungsdetailsCard({ lead }: { lead: LeadDetail }) {
     >
       <div className="props">
         <PropRow label="Quelle" value={eingangsQuelle(lead)} />
+        <PropRow label="Leistung" value={leistung} />
         <PropRow label="Situation" value={situation} />
         <PropRow label="Bereich(e)" value={bereiche} />
         <PropRow label="Umfang" value={umfang} />

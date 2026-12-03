@@ -1222,3 +1222,6 @@
 /* Karte am Handy: fehlender Betrag erscheint gar nicht; in der Tabelle als leiser Strich */
 :root[data-marke='teo'] .vg-leer { color: #c3cdd9; }
 @media (max-width: 767px) { :root[data-marke='teo'] .vg-row .vg-leer { visibility: hidden; } }
+
+/* Vorgänge-Liste: angefragte Leistung (Website-Kachel / Arbeitsplatz „Leistung anfragen“) */
+.vg-leistung { display: inline-flex; align-items: center; margin-right: 6px; padding: 1px 8px; border-radius: 999px; background: #fdf3dc; color: #8a5a06; font-size: 12px; font-weight: 700; vertical-align: 1px; }

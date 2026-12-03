@@ -1464,6 +1464,7 @@ export function VorgaengeListeClient({
                     ) : null}
                     <div className="vg-vorgang__txt">
                       <div className="t" title={v.titel}>
+                        {v.leistungTitel ? <span className="vg-leistung">{v.phase === 'anfrage' ? 'Leistung' : v.leistungTitel}</span> : null}
                         {v.titel}
                       </div>
                       {(() => {

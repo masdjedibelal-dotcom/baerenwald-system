@@ -79,6 +79,13 @@ export function istDirektAngebotTraeger(funnelDaten: unknown): boolean {
   )
 }
 
+/** TEO: Leistung aus Website-Kachel oder Arbeitsplatz („Leistung anfragen“). */
+function leistungTitel(funnelDaten: unknown): string | null {
+  const fd = funnelDaten && typeof funnelDaten === 'object' && !Array.isArray(funnelDaten) ? (funnelDaten as Record<string, unknown>) : null
+  const t = fd?.leistung_titel
+  return typeof t === 'string' && t.trim() ? t.trim() : null
+}
+
 /** Erstes Foto einer Meldung (`funnel_daten.fotos`) für die Listen-Vorschau. */
 function ersteFotoUrl(funnelDaten: unknown): string | null {
   const fd = funnelDaten && typeof funnelDaten === 'object' ? (funnelDaten as Record<string, unknown>) : null
@@ -865,11 +872,13 @@ async function loadVorgaengeListeInner(opts?: LoadVorgaengeListeOpts): Promise<{
     const adr = lead as { strasse?: string | null; hausnummer?: string | null }
     const ortLabel = [adr.strasse?.trim(), adr.hausnummer?.trim()].filter(Boolean).join(' ') || null
 
+    const leistung = leistungTitel(lead.funnel_daten)
     rows.push({
       ...resolved,
       phase: listPhase,
       faelligAm: faelligFuerPhase(),
       fotoUrl: ersteFotoUrl(lead.funnel_daten),
+      leistungTitel: leistung,
       ortLabel,
       unterstatus: listUnterstatus,
       unterstatusLabel: listUnterstatusLabel,

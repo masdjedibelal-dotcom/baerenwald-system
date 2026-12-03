@@ -136,6 +136,8 @@ export type VorgangListeRow = ResolvedVorgang & {
   faelligAm?: string | null
   /** Erstes Meldungsfoto (Vorschau in der Liste). */
   fotoUrl?: string | null
+  /** TEO: angefragte Leistung (`funnel_daten.leistung_titel`, z. B. „Objekt-Check“) */
+  leistungTitel?: string | null
   /** Straße des Vorgangs (unter dem Titel). */
   ortLabel?: string | null
   /** Servus TEO: zuständiges Teammitglied (auth user id), leer = niemand. */
