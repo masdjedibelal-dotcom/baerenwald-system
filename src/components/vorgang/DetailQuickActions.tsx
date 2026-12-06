@@ -91,11 +91,11 @@ export function useDetailQuickActions({
   /** Pflichtwahl beim Upload: intern oder für den Kunden (keine Vorauswahl) */
   const [uploadFuer, setUploadFuer] = useState<DokFuer | null>(null)
 
+  /** Nur beim Öffnen leeren: `notiz` ist bei jedem Render ein neues Objekt (Hook im Eltern-Client),
+   *  als Abhängigkeit hätte es den Text bei jedem Tastendruck zurückgesetzt. */
   useEffect(() => {
-    if (!notizOpen) return
-    if (notiz?.kind === 'auftrag') setNotizText(notiz.initial ?? '')
-    else setNotizText('')
-  }, [notizOpen, notiz])
+    if (notizOpen) setNotizText('')
+  }, [notizOpen])
 
   const openPhone = useCallback(() => {
     const t = telefon?.trim()
