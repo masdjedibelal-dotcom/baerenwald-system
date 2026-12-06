@@ -52,7 +52,7 @@ const KUNDEN_COLS: ResizableColDef[] = [
   { id: 'typ', defaultWidth: 130, minWidth: 90, maxWidth: 200 },
   { id: 'telefon', defaultWidth: 150, minWidth: 110, maxWidth: 220 },
   { id: 'email', defaultWidth: 220, minWidth: 140, maxWidth: 360 },
-  { id: 'portal', defaultWidth: 72, minWidth: 56, maxWidth: 100 },
+  { id: 'portal', defaultWidth: 140, minWidth: 100, maxWidth: 180 },
   { id: 'menu', defaultWidth: 40, minWidth: 40, maxWidth: 40, fixed: true },
 ]
 
@@ -574,7 +574,7 @@ export function KundenListeClient({
           </MockSortHead>
           <div
             className="lc-desk"
-            style={{ textAlign: 'center', fontSize: 'var(--fs-meta)', color: 'var(--text-3)' }}
+            style={{ fontSize: 'var(--fs-meta)', color: 'var(--text-3)' }}
           >
             Portal
           </div>
@@ -694,9 +694,9 @@ export function KundenListeClient({
                 </div>
                 <div
                   className="lc-desk"
-                  style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+                  style={{ display: 'flex', alignItems: 'center', minWidth: 0 }}
                 >
-                  <PortalRegistriertDot registered={istPortalRegistriert(k.auth_user_id)} />
+                  <PortalRegistriertDot mitText registered={istPortalRegistriert(k.auth_user_id)} />
                 </div>
                 {menuCell}
               </div>

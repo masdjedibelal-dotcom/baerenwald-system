@@ -69,7 +69,7 @@ const HW_COLS: ResizableColDef[] = [
   { id: 'gewerk', defaultWidth: 140, minWidth: 100, maxWidth: 260 },
   { id: 'telefon', defaultWidth: 130, minWidth: 100, maxWidth: 200 },
   { id: 'email', defaultWidth: 200, minWidth: 130, maxWidth: 340 },
-  { id: 'portal', defaultWidth: 72, minWidth: 56, maxWidth: 100 },
+  { id: 'portal', defaultWidth: 140, minWidth: 100, maxWidth: 180 },
   { id: 'menu', defaultWidth: 40, minWidth: 40, maxWidth: 40, fixed: true },
 ]
 
@@ -539,7 +539,7 @@ export function HandwerkerListeClient({
           </MockSortHead>
           <div
             className="lc-desk"
-            style={{ textAlign: 'center', fontSize: 'var(--fs-meta)', color: 'var(--text-3)' }}
+            style={{ fontSize: 'var(--fs-meta)', color: 'var(--text-3)' }}
           >
             Portal
           </div>
@@ -688,9 +688,9 @@ export function HandwerkerListeClient({
                 </div>
                 <div
                   className="lc-desk"
-                  style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+                  style={{ display: 'flex', alignItems: 'center', minWidth: 0 }}
                 >
-                  <PortalRegistriertDot registered={istPortalRegistriert(h.auth_user_id)} />
+                  <PortalRegistriertDot mitText registered={istPortalRegistriert(h.auth_user_id)} />
                 </div>
                 {menuCell}
               </div>

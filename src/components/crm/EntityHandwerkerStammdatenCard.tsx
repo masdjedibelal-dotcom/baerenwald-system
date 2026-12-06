@@ -1,5 +1,7 @@
 'use client'
 
+import { istTeo } from '@/lib/marke'
+
 import { MockBtn } from '@/components/mock-ui'
 import { MockCard } from '@/components/mock-ui/MockCard'
 import { useEffect, useState, type ReactNode } from 'react'
@@ -101,10 +103,13 @@ export function EntityHandwerkerStammdatenCard({
           ) : null
         }
       >
-        <div className="vgid">
-          <div className="vgid-name">{draft.displayName.trim() || '—'}</div>
-          {gewerk ? <div className="vgid-meta">{gewerk}</div> : null}
-        </div>
+        {/* TEO: Name steht schon im Kopf der Seite – nicht noch einmal groß (wie beim Kunden) */}
+        {istTeo ? null : (
+          <div className="vgid">
+            <div className="vgid-name">{draft.displayName.trim() || '—'}</div>
+            {gewerk ? <div className="vgid-meta">{gewerk}</div> : null}
+          </div>
+        )}
 
         <div className="detail-soft-block">
           <div className="props">

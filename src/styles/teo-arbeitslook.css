@@ -424,3 +424,17 @@
   :root[data-marke='teo'] body:has(.bottomnav)::after,
   :root[data-marke='teo'] body:has(.detail-mobile-action-bar)::after { display: none; }
 }
+
+/* ── Ein Hauptknopf je Seite (Regel 06.12.): Knöpfe in Karten und Hinweisen neutral, Navy nur oben rechts ─ */
+:root[data-marke='teo'] :is(.detail-entity-body .card, .detail-info-banner) .btn.btn.primary:not(:disabled) {
+  background: #ffffff;
+  border-color: var(--teo-linie);
+  color: var(--teo-navy);
+  box-shadow: none;
+}
+:root[data-marke='teo'] :is(.detail-entity-body .card, .detail-info-banner) .btn.btn.primary:hover:not(:disabled) {
+  background: var(--teo-grund);
+  border-color: #c9d5e3;
+}
+:root[data-marke='teo'] :is(.detail-entity-body .card, .detail-info-banner) .btn.btn.primary .mock-icon { color: var(--teo-icon-grau, #5b6b80); }
+:root[data-marke='teo'] .detail-info-banner .btn.btn.primary { height: 32px; min-height: 32px; }

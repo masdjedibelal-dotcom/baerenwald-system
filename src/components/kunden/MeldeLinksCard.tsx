@@ -5,6 +5,7 @@ import { MockBtn } from '@/components/mock-ui'
 import { MockCard } from '@/components/mock-ui/MockCard'
 import { MockField,MockInput } from '@/components/mock-ui/MockForm'
 import { MockIcon } from '@/components/mock-ui/MockIcon'
+import { EditorSheet } from '@/components/surfaces/EditorSheet'
 import { useEffect,useState } from 'react'
 import { saveKundeMeldeLegalUrls } from '@/app/actions/kunden-organisation'
 import {
@@ -13,13 +14,12 @@ import {
   ORG_MELDE_LEGAL_REQUIRED_HINT,
 } from '@/lib/org/melde-legal-urls'
 import { buildMeldeLink } from '@/lib/org/org-portal-helpers'
-import { LIST } from '@/lib/crm-labels'
 import { toast } from '@/components/ui/app-toast'
 import { C } from '@/lib/tokens/colors'
 import { TOAST } from '@/lib/copy'
 
 /**
- * Legal-URLs (Impressum/Datenschutz) inline bearbeiten + Melde-Link / QR / Aushang.
+ * Legal-URLs (Impressum/Datenschutz) als Zeilen; Stift → Blatt mit Abbrechen/Speichern (Bearbeiten-Regel 06.12.) + Melde-Link / QR / Aushang.
  * Kein Sprung zum alten Organisation-Tab.
  */
 export function MeldeLinksCard({
@@ -50,6 +50,7 @@ export function MeldeLinksCard({
   const [savedDatenschutz, setSavedDatenschutz] = useState(datenschutzUrl ?? null)
   const [saving, setSaving] = useState(false)
   const [err, setErr] = useState<string | null>(null)
+  const [editOpen, setEditOpen] = useState(false)
 
   useEffect(() => {
     setImpressum(impressumUrl?.trim() ?? '')
@@ -117,9 +118,17 @@ export function MeldeLinksCard({
         datenschutz_url: res.datenschutz_url,
       })
       toast.success(TOAST.links_gespeichert)
+      setEditOpen(false)
     } finally {
       setSaving(false)
     }
+  }
+
+  function oeffnen() {
+    setImpressum(savedImpressum?.trim() ?? '')
+    setDatenschutz(savedDatenschutz?.trim() ?? '')
+    setErr(null)
+    setEditOpen(true)
   }
 
   function kopieren() {
@@ -156,38 +165,58 @@ export function MeldeLinksCard({
       title="Links"
       icon="link"
       className="objekte-links"
-      // Speichern immer sichtbar, aktiv erst nach einer Änderung (überall gleich)
       actions={
-        <MockBtn sm kind="primary" disabled={saving || !dirty} onClick={() => void speichern()}>
-          {saving ? `${LIST.speichern}…` : LIST.speichern}
-        </MockBtn>
+        <MockBtn sm kind="secondary" icon="pencil" title="Bearbeiten" aria-label="Links bearbeiten" onClick={oeffnen} />
       }
     >
-      <div className="space-y-3" style={{ marginBottom: 12 }}>
-        <MockField label="Impressum-URL (Mieter)" required full>
-          <MockInput type="url" inputMode="url" autoComplete="url" placeholder="www.ihre-verwaltung.de/impressum" value={impressum} onChange={(e) => {
-              setImpressum(e.target.value)
-              setErr(null)
-            }} />
-        </MockField>
-        <MockField label="Datenschutz-URL (Mieter)" required full>
-          <MockInput type="url" inputMode="url" autoComplete="url" placeholder="www.ihre-verwaltung.de/datenschutz" value={datenschutz} onChange={(e) => {
-              setDatenschutz(e.target.value)
-              setErr(null)
-            }} />
-        </MockField>
-        {err ? (
-          <p className="text-fs-meta font-semibold text-danger" role="alert">
-            {err}
-          </p>
-        ) : !legalReady ? (
-          <p className="text-fs-text leading-relaxed" style={{ color: 'var(--text-3)', margin: 0 }}>
-            {funktionAn('hvWorkflow')
-              ? 'Beide Links speichern — danach sind Melde-Link, QR und Aushang verfügbar.'
-              : 'Beide Links speichern — danach ist der Melde-Link verfügbar.'}
-          </p>
-        ) : null}
+      <div className="props" style={{ marginBottom: 12 }}>
+        <div className="prop">
+          <span className="prop-l">Impressum (Mieter)</span>
+          <span className="prop-v">{savedImpressum?.trim() || '—'}</span>
+        </div>
+        <div className="prop">
+          <span className="prop-l">Datenschutz (Mieter)</span>
+          <span className="prop-v">{savedDatenschutz?.trim() || '—'}</span>
+        </div>
       </div>
+      {!legalReady ? (
+        <p className="text-fs-text leading-relaxed" style={{ color: 'var(--text-3)', margin: '0 0 12px' }}>
+          {funktionAn('hvWorkflow')
+            ? 'Beide Links eintragen, danach sind Melde-Link, QR und Aushang verfügbar.'
+            : 'Beide Links eintragen, danach ist der Melde-Link verfügbar.'}
+        </p>
+      ) : null}
+
+      <EditorSheet
+        open={editOpen}
+        onClose={() => setEditOpen(false)}
+        title="Links bearbeiten"
+        context="detail"
+        dirty={dirty}
+        onConfirm={() => void speichern()}
+        confirmDisabled={saving || !dirty}
+        confirmBusy={saving}
+      >
+        <div className="space-y-3">
+          <MockField label="Impressum-URL (Mieter)" required full>
+            <MockInput type="url" inputMode="url" autoComplete="url" placeholder="www.ihre-verwaltung.de/impressum" value={impressum} onChange={(e) => {
+                setImpressum(e.target.value)
+                setErr(null)
+              }} />
+          </MockField>
+          <MockField label="Datenschutz-URL (Mieter)" required full>
+            <MockInput type="url" inputMode="url" autoComplete="url" placeholder="www.ihre-verwaltung.de/datenschutz" value={datenschutz} onChange={(e) => {
+                setDatenschutz(e.target.value)
+                setErr(null)
+              }} />
+          </MockField>
+          {err ? (
+            <p className="text-fs-meta font-semibold text-danger" role="alert">
+              {err}
+            </p>
+          ) : null}
+        </div>
+      </EditorSheet>
 
       {legalReady ? (
         <div className="objekte-links__row">

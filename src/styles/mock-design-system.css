@@ -22952,3 +22952,7 @@ button.dok-gruppe__kopf {
 
 /* Reiter: Punkt für Neues */
 .tab-neu { display: inline-block; width: 7px; height: 7px; margin-left: 4px; border-radius: var(--r-pill); background: var(--accent, #e8a317); vertical-align: middle; flex: none; }
+
+/* Portal-Status in Listen: Punkt + Wort */
+.portal-status { display: inline-flex; align-items: center; gap: 6px; min-width: 0; font-size: var(--fs-meta); color: var(--text-2); }
+.portal-status__text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
