@@ -56,6 +56,9 @@ type Props = {
    */
   onEdit?: () => void
   onSaved?: () => void
+  /** Optional von außen gesteuert (z. B. „…“-Menü im Seitenkopf öffnet dasselbe Blatt wie der Stift) */
+  sheetOffen?: boolean
+  onSheetOffenChange?: (offen: boolean) => void
 }
 
 /** Stammdaten-View + Bearbeiten über EditorSheet (mobil Bottom, Desktop Slide-over). */
@@ -69,9 +72,16 @@ export function EntityHandwerkerStammdatenCard({
   disabled = false,
   onEdit,
   onSaved,
+  sheetOffen,
+  onSheetOffenChange,
 }: Props) {
   const [draft, setDraft] = useState(initial)
-  const [sheetOpen, setSheetOpen] = useState(false)
+  const [sheetOpenIntern, setSheetOpenIntern] = useState(false)
+  const sheetOpen = sheetOffen ?? sheetOpenIntern
+  const setSheetOpen = (offen: boolean) => {
+    if (onSheetOffenChange) onSheetOffenChange(offen)
+    else setSheetOpenIntern(offen)
+  }
 
   useEffect(() => {
     setDraft(initial)

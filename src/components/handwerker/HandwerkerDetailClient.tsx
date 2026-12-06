@@ -117,6 +117,7 @@ export function HandwerkerDetailClient({
   const gewerkNamen = useMemo(() => gewerkTagsFromSlugs(hw.gewerke, slugToName), [hw.gewerke, slugToName])
   const hwGewerkSlugs = useMemo(() => gewerkSlugsFromField(hw.gewerke), [hw.gewerke])
   const [tab, setTab] = useState<HandwerkerDetailTab>('uebersicht')
+  const [stammdatenOffen, setStammdatenOffen] = useState(false)
   const [notizen, setNotizen] = useState(hw.notizen ?? '')
   const [notizDraft, setNotizDraft] = useState('')
   const notizenTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -270,6 +271,8 @@ export function HandwerkerDetailClient({
         }}
         portalGesperrt={istPortalGesperrt}
         onInvite={() => void openPortalModal()}
+        sheetOffen={stammdatenOffen}
+        onSheetOffenChange={setStammdatenOffen}
       />
 
       <PartnerMitarbeiterCard handwerkerId={hw.id} />
@@ -414,7 +417,31 @@ export function HandwerkerDetailClient({
             ) : null}
           </>
         ),
-        actions: <DetailActionsBar sheetTitle="Partner" menuItems={[]} />,
+        // Ein Hauptknopf (Partner-Link senden), Bearbeiten im …-Menü – wie bei Kunde
+        actions: (
+          <DetailActionsBar
+            sheetTitle="Partner"
+            primary={
+              istPortalGesperrt
+                ? null
+                : {
+                    label: 'Partner-Link senden',
+                    icon: 'send',
+                    onClick: () => void openPortalModal(),
+                  }
+            }
+            menuItems={[
+              {
+                label: 'Stammdaten bearbeiten',
+                icon: <MockIcon ctx="row" n="pencil" size={15} />,
+                onClick: () => {
+                  setTab('uebersicht')
+                  setStammdatenOffen(true)
+                },
+              },
+            ]}
+          />
+        ),
       }}
     >
       <DetailShell
