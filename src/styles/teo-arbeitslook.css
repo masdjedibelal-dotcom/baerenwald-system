@@ -77,6 +77,9 @@
 :root[data-marke='teo'] .dshell-navitem.active { font-weight: 600; box-shadow: none; background: var(--teo-blau-bg); color: var(--teo-navy); }
 :root[data-marke='teo'] .dshell-tab-mobile { border-radius: var(--r-sm); }
 :root[data-marke='teo'] .prop { padding: 6px 0; min-height: 38px; }
+/* Detail-Karten: Zeilen 40 px statt 48 px, erste Zeile ohne Linie unter dem Kartenkopf */
+:root[data-marke='teo'] .detail-entity-body .card-b :is(.props > .prop, .vgid > .sheet-editable-field--inline) { min-height: 40px; padding: 7px 0; }
+:root[data-marke='teo'] .detail-entity-body .card-b .props > .prop:first-child { border-top: 0; }
 :root[data-marke='teo'] .prop-l { font-size: 13px; font-weight: 500; }
 :root[data-marke='teo'] .prop-v { font-weight: 500; }
 
@@ -96,7 +99,8 @@
     box-shadow: none;
     overflow: hidden;
   }
-  :root[data-marke='teo'] .listcard.listcard--cols .vg-row.vg-row--vorgang {
+  :root[data-marke='teo'] .listcard.listcard--cols :is(.swiperow, .swiperow-body) { border-radius: 0; }
+  :root[data-marke='teo'] .listcard.listcard--cols .vg-row:not(.head) {
     border: 0 !important;
     border-bottom: 1px solid var(--teo-linie) !important;
     border-radius: 0;
@@ -114,6 +118,7 @@
       "wert    datum  datum";
   }
   :root[data-marke='teo'] .vg-row .vg-leer { display: none; }
+  :root[data-marke='teo'] .listcard.listcard--cols .vg-row:not(.head):not(.vg-row--vorgang) { padding: 12px 16px; }
   :root[data-marke='teo'] .listbar-chips .chip {
     height: 34px;
     min-height: 34px;
@@ -129,3 +134,222 @@
   :root[data-marke='teo'] .detail-entity-hero .detail-quickbar__btn { border-radius: var(--r-card); box-shadow: none; }
   :root[data-marke='teo'] .dshell-tab-mobile { height: 36px; min-height: 36px; padding: 0 12px; font-size: 14px; font-weight: 600; }
 }
+
+/* ════ Bausteine wie in einem Arbeits-CRM (06.12., Vorbild Pipedrive, Attio, Linear) ════
+ * Knöpfe eckig mit kleinem Radius, zweiter Knopf neutral (weiß, graue Linie, Navy-Schrift),
+ * Icon-Knöpfe quadratisch ohne Rahmen, Menüs dicht, Blätter mit ruhigem Kopf, Felder in einer Schriftgröße.
+ */
+
+/* ── Knöpfe ─────────────────────────────────────────────── */
+:root[data-marke='teo'] .btn.btn,
+:root[data-marke='teo'] .btn.btn.sm { border-radius: var(--r-sm); }
+@media (min-width: 768px) {
+  :root[data-marke='teo'] .btn.btn:not(.icon):not(.switch):not(.sm):not(.vg-mail):not(.pop-item) { height: 34px; min-height: 34px; padding: 0 14px; }
+  :root[data-marke='teo'] .btn.btn.sm:not(.icon) { height: 28px; min-height: 28px; padding: 0 10px; font-size: 13px; }
+}
+/* Zweiter Knopf: neutral statt blauer Rahmen (Attio/Pipedrive) – Blau bleibt dem Hauptknopf und Links */
+:root[data-marke='teo'] .btn.btn.secondary {
+  background: #ffffff;
+  border-color: var(--teo-linie);
+  color: var(--teo-navy);
+}
+:root[data-marke='teo'] .btn.btn.secondary:hover:not(:disabled) {
+  background: var(--teo-grund);
+  border-color: #c9d5e3;
+  color: var(--teo-navy);
+}
+:root[data-marke='teo'] .btn.btn.secondary .mock-icon { color: var(--teo-icon-grau, #5b6b80); }
+/* Icon-Knöpfe (Stift, …): quadratisch, ohne Rahmen, grau; Rahmen nur beim Darüberfahren */
+:root[data-marke='teo'] .btn.btn.icon {
+  border-radius: var(--r-sm);
+  border-color: transparent;
+  background: transparent;
+  color: var(--teo-icon-grau, #5b6b80);
+  box-shadow: none;
+}
+:root[data-marke='teo'] .btn.btn.icon:hover:not(:disabled) { background: var(--teo-linie-fein); color: var(--teo-navy); }
+:root[data-marke='teo'] .btn.btn.icon.sm { width: 28px; height: 28px; min-width: 28px; min-height: 28px; padding: 0; }
+:root[data-marke='teo'] .btn.btn.primary .mock-icon { color: currentColor; }
+/* Tastatur-Fokus sichtbar, aber ruhig (Linear) */
+:root[data-marke='teo'] :is(.btn, .chip, .pop-item, .menu-item, .neu-pop-item, .dshell-navitem, .sidebar-icon):focus-visible {
+  outline: 2px solid rgba(30, 95, 168, 0.45);
+  outline-offset: 1px;
+}
+/* Eindrücken beim Klick nur am Handy – am Rechner ruhig */
+@media (min-width: 768px) {
+  :root[data-marke='teo'] .btn:active:not(:disabled) { transform: none; }
+}
+
+/* „+ Position / Freitext / Nachlass“ im Editor: eckig wie die übrigen Knöpfe */
+:root[data-marke='teo'] .pos-add-row .pos-add-btn { border-radius: var(--r-sm); border-color: var(--teo-linie); font-weight: 500; }
+:root[data-marke='teo'] .pos-add-row .pos-add-btn .icon-wrap { color: var(--teo-blau); }
+:root[data-marke='teo'] .posboard-add-fab { border-radius: var(--r-sm); font-weight: 600; }
+
+/* ── Suche oben: ein Feld, keine Box in der Box ─────────── */
+:root[data-marke='teo'] .topbar-search-field :is(input, input.input) {
+  border: 0 !important;
+  border-radius: 0;
+  background: transparent !important;
+  box-shadow: none !important;
+  height: 100%;
+  min-height: 0;
+  padding: 0;
+}
+:root[data-marke='teo'] .topbar-search-field:focus-within { border-color: #a9bfd9; box-shadow: 0 0 0 3px rgba(30, 95, 168, 0.12); }
+
+/* ── Listenköpfe: Sortierpfeil nur an der sortierten Spalte, sonst beim Darüberfahren ─ */
+:root[data-marke='teo'] .col-head__sort:not(.is-aktiv) { opacity: 0 !important; transition: opacity var(--dur-fast) ease; }
+:root[data-marke='teo'] .col-head:hover .col-head__sort:not(.is-aktiv) { opacity: 0.45 !important; }
+:root[data-marke='teo'] .col-head__sort.is-aktiv { color: var(--teo-blau); }
+
+/* ── Felder: eine Schriftgröße, Platzhalter erkennbar heller ─ */
+:root[data-marke='teo'] { --placeholder: #9aa8b9; }
+:root[data-marke='teo'] :is(input.input, select.input, textarea.input, .modal .input, .editor-sheet .input, .form-sheet .input) {
+  font-size: 14px;
+  border-radius: var(--r-sm);
+}
+:root[data-marke='teo'] :is(input.input, textarea.input)::placeholder,
+:root[data-marke='teo'] .editor-sheet .input::placeholder,
+:root[data-marke='teo'] .modal .input::placeholder {
+  font-size: 14px;
+  color: var(--placeholder);
+}
+:root[data-marke='teo'] :is(input.input, select.input, textarea.input):focus {
+  border-color: #8fb0d6;
+  box-shadow: 0 0 0 3px rgba(30, 95, 168, 0.12);
+  outline: none;
+}
+:root[data-marke='teo'] :is(.input-label, .field-label, .editor-sheet label > span:first-child) { font-size: 13px; font-weight: 500; }
+
+/* ── Blätter (Bearbeiten, Neu): ruhiger Kopf, eckiges ✕, Fuß mit Linie ─ */
+:root[data-marke='teo'] .editor-sheet__title { font-size: 16px; font-weight: 600; letter-spacing: -0.01em; }
+:root[data-marke='teo'] :is(.editor-sheet__icon-btn, .mobile-filter-sheet__close, .assistent-panel__close) {
+  width: 32px !important;
+  height: 32px !important;
+  min-width: 32px !important;
+  min-height: 32px !important;
+  border: 0 !important;
+  border-radius: var(--r-sm) !important;
+  background: transparent !important;
+  color: var(--teo-icon-grau, #5b6b80) !important;
+}
+:root[data-marke='teo'] :is(.editor-sheet__icon-btn, .mobile-filter-sheet__close, .assistent-panel__close):hover {
+  background: var(--teo-linie-fein) !important;
+  color: var(--teo-navy) !important;
+}
+:root[data-marke='teo'] .editor-sheet__header { border-bottom: 1px solid var(--teo-linie-fein); }
+/* Das ✕ bekommt beim Öffnen den Fokus – kein Ring, nur leichte Fläche */
+:root[data-marke='teo'] :is(.editor-sheet__icon-btn, .mobile-filter-sheet__close, .assistent-panel__close):focus-visible { outline: none; background: var(--teo-linie-fein) !important; }
+:root[data-marke='teo'] :is(.sheet-footer-actions, .mobile-filter-sheet__footer, .editor-sheet__footer, .modal-f, .modal-form-footer) .btn.btn { border-radius: var(--r-sm); }
+:root[data-marke='teo'] :is(.sheet-footer-actions, .mobile-filter-sheet__footer, .editor-sheet__footer, .modal-f, .modal-form-footer) .btn.ghost {
+  background: #ffffff;
+  border: 1px solid var(--teo-linie);
+  color: var(--teo-navy);
+  font-weight: 600;
+}
+:root[data-marke='teo'] .editor-sheet-overlay { background: rgba(11, 31, 58, 0.28) !important; }
+:root[data-marke='teo'] .modal-h .title, :root[data-marke='teo'] .modal-title { font-size: 16px; font-weight: 600; }
+@media (min-width: 768px) {
+  :root[data-marke='teo'] .editor-sheet:not(.editor-sheet--bottom) { border-radius: var(--r-lg) 0 0 var(--r-lg); }
+}
+@media (max-width: 767px) {
+  :root[data-marke='teo'] .editor-sheet--bottom { border-radius: var(--r-sheet) var(--r-sheet) 0 0 !important; }
+}
+
+/* ── Menüs („…“, Neu erstellen, Auswahl): dicht wie Linear, Icons ohne Kreis ─ */
+:root[data-marke='teo'] :is(.popover, .menu, .menu--portal) {
+  border: 1px solid var(--teo-linie);
+  border-radius: var(--r-card);
+  box-shadow: var(--sh-3);
+  padding: 4px;
+}
+@media (min-width: 768px) {
+  :root[data-marke='teo'] .popover .pop-item,
+  :root[data-marke='teo'] .menu .menu-item {
+    min-height: 34px;
+    gap: 10px;
+    padding: 0 10px !important;
+    border-radius: var(--r-xs) !important;
+    font-size: 14px;
+    font-weight: 500;
+  }
+}
+:root[data-marke='teo'] .popover .pop-item:hover,
+:root[data-marke='teo'] .menu .menu-item:hover { background: var(--teo-grund) !important; }
+:root[data-marke='teo'] :is(.popover .pop-sep, .menu .menu-sep) { margin: 4px 6px; }
+:root[data-marke='teo'] .neu-pop { border: 1px solid var(--teo-linie); border-radius: var(--r-card); padding: 4px; }
+:root[data-marke='teo'] .neu-pop-head {
+  padding: 8px 10px 6px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+:root[data-marke='teo'] .neu-pop-item { gap: 10px; padding: 7px 10px; border-radius: var(--r-xs); }
+:root[data-marke='teo'] .neu-pop-item:hover { background: var(--teo-grund); }
+:root[data-marke='teo'] .neu-pop-ico,
+:root[data-marke='teo'] .neu-pop-item:hover .neu-pop-ico {
+  width: 20px;
+  height: 20px;
+  border-radius: 0;
+  background: transparent;
+  color: var(--teo-icon-grau, #5b6b80);
+}
+:root[data-marke='teo'] .neu-pop-ico .mock-icon { color: var(--teo-icon-grau, #5b6b80); }
+:root[data-marke='teo'] .neu-pop-txt, :root[data-marke='teo'] .neu-pop-txt .l { font-size: 14px; font-weight: 500; color: var(--teo-navy); }
+:root[data-marke='teo'] .neu-pop-cancel { border-radius: var(--r-sm); font-weight: 600; }
+:root[data-marke='teo'] .neu-pop-overlay { background: rgba(11, 31, 58, 0.18); -webkit-backdrop-filter: none; backdrop-filter: none; }
+
+/* ── Seitenzahlen und Umschalter ────────────────────────── */
+:root[data-marke='teo'] .pager-btn.active { background: var(--teo-blau-bg); border-color: var(--teo-blau-bg); color: var(--teo-navy); font-weight: 600; }
+:root[data-marke='teo'] .seg { border-radius: var(--r-sm); }
+:root[data-marke='teo'] .seg button { border-radius: var(--r-xs); font-weight: 600; }
+
+/* ── Karten: Kopf mit feiner Trennlinie, Aktion rechts klein (Attio) ─ */
+:root[data-marke='teo'] .card { border-color: var(--teo-linie); }
+:root[data-marke='teo'] .card-h .btn.btn.sm { font-weight: 500; }
+
+/* ── Leere Zustände: klein und grau statt großer blauer Kreis ─ */
+:root[data-marke='teo'] .empty > div:first-child { width: 44px; height: 44px; background: var(--teo-linie-fein); border-radius: var(--r-card); }
+:root[data-marke='teo'] .empty > div:first-child .mock-icon { color: var(--teo-icon-grau, #5b6b80); }
+:root[data-marke='teo'] .empty > div:nth-child(2) { font-size: 15px; font-weight: 600; }
+
+/* ── Dashboard: Kennzahlen ruhiger ─────────────────────── */
+:root[data-marke='teo'] .dash-teo-stufe__zahl { font-weight: 600; }
+:root[data-marke='teo'] .dash-teo-rang__kuerzel { font-weight: 600; }
+:root[data-marke='teo'] :is(.dash-teo-stufe__quote, .mkt-funnel-pct) { border-radius: var(--r-xs); font-weight: 600; }
+:root[data-marke='teo'] .dash-zeitraum-wahl select { border-radius: var(--r-sm); font-weight: 600; }
+:root[data-marke='teo'] .cbx-search { border-radius: var(--r-sm); }
+:root[data-marke='teo'] .vg-zust__select { border-radius: var(--r-sm); }
+:root[data-marke='teo'] .vg-leistung { border-radius: var(--r-xs); font-weight: 600; }
+
+/* ── Handy: Felder mindestens 16 px (sonst zoomt iOS beim Antippen hinein) ─ */
+@media (max-width: 767px) {
+  :root[data-marke='teo'] :is(input.input, select.input, textarea.input, .modal .input, .editor-sheet .input, .form-sheet .input),
+  :root[data-marke='teo'] :is(input.input, textarea.input)::placeholder,
+  :root[data-marke='teo'] .editor-sheet .input::placeholder { font-size: 16px; }
+}
+
+/* ── Handy: Aktionsleiste im Detail – Knöpfe gleich geformt, Leiste nur leicht gerundet ─ */
+@media (max-width: 767px) {
+  :root[data-marke='teo'] .detail-mobile-action-bar { border-radius: var(--r-lg) !important; padding: 6px; }
+  :root[data-marke='teo'] .detail-mobile-action-bar .btn.btn,
+  :root[data-marke='teo'] :is(.detail-mobile-action-bar__stift, .detail-mobile-action-bar__more, .detail-mobile-action-bar__primary, .detail-mobile-action-bar__secondary) {
+    border-radius: var(--r-sm) !important;
+    height: 46px;
+    min-height: 46px;
+  }
+  :root[data-marke='teo'] .detail-mobile-action-bar__stift { flex-basis: 46px !important; width: 46px; min-width: 46px; }
+  :root[data-marke='teo'] .detail-entity-hero .detail-quickbar__btn { border-color: var(--teo-linie); }
+  :root[data-marke='teo'] .detail-entity-hero .detail-quickbar__btn .mock-icon { color: var(--teo-icon-grau, #5b6b80); }
+  /* Reiter am Handy: aktiv hellblau statt Navy-Block */
+  :root[data-marke='teo'] .dshell-tab-mobile.active,
+  :root[data-marke='teo'] .dshell-tab-mobile[aria-selected='true'] { background: var(--teo-blau-bg); border-color: var(--teo-blau-bg); color: var(--teo-navy); }
+}
+
+/* Kleine Kennzeichen in Listen (Kundentyp, Gewerk): eckig wie Status */
+:root[data-marke='teo'] .meta-tag { border-radius: var(--r-xs); font-weight: 500; }
+:root[data-marke='teo'] .vg-zust__name { border-radius: var(--r-xs); font-weight: 500; }
+/* Editor: leere Seitenleiste (keine Angaben) nicht als leerer Kasten zeigen */
+:root[data-marke='teo'] .document-canvas__meta:has(> .document-canvas__meta-scroll:empty) { visibility: hidden; }

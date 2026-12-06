@@ -257,6 +257,7 @@ export function MockSortHead({
       <MockIcon ctx="default"
         n={sortCol === col ? (sortDir === 1 ? 'arrow-up' : 'arrow-down') : 'arrows-exchange'}
         size={12}
+        className={sortCol === col ? 'col-head__sort is-aktiv' : 'col-head__sort'}
         style={{ opacity: sortCol === col ? 1 : 0.35, flexShrink: 0 }}
       />
       {resizable ? (
