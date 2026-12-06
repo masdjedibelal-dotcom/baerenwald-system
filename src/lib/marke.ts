@@ -60,6 +60,25 @@ type Marke = {
   /** Rechtstexte (absolut oder Pfad auf der Website/Portal-Domain) */
   recht: { impressum: string; datenschutz: string; agb: string }
   funktionen: Record<MarkeFunktion, boolean>
+  /** Öffentliche Profile (Fußzeilen von Website, Portalen und Mails; CRM-Dashboard „Social Media“). Reihenfolge = Anzeige. */
+  profile: MarkenProfil[]
+}
+
+export type ProfilPlattform = 'google' | 'instagram' | 'facebook' | 'linkedin'
+
+export type MarkenProfil = {
+  plattform: ProfilPlattform
+  /** Link zum öffentlichen Profil */
+  url: string
+  /** Anzeige im CRM, z. B. „@teoservus“ */
+  handle: string
+}
+
+export const PROFIL_NAME: Record<ProfilPlattform, string> = {
+  google: 'Google',
+  instagram: 'Instagram',
+  facebook: 'Facebook',
+  linkedin: 'LinkedIn',
 }
 
 const MARKEN: Record<MarkeId, Marke> = {
@@ -91,6 +110,7 @@ const MARKEN: Record<MarkeId, Marke> = {
     marketingSeite: true,
     recht: { impressum: '/impressum', datenschutz: '/datenschutz', agb: '/agb' },
     funktionen: { hvRollen: false, hvWorkflow: false, nurEinladung: false },
+    profile: [],
   },
   teo: {
     id: 'teo',
@@ -120,6 +140,12 @@ const MARKEN: Record<MarkeId, Marke> = {
     marketingSeite: false,
     recht: { impressum: '/impressum', datenschutz: '/datenschutz', agb: '/agb' },
     funktionen: { hvRollen: false, hvWorkflow: true, nurEinladung: true },
+    // Google-Unternehmensprofil folgt, sobald es bestätigt ist: { plattform: 'google', url: 'https://…', handle: 'Servus TEO' }
+    profile: [
+      { plattform: 'instagram', url: 'https://www.instagram.com/teoservus/', handle: '@teoservus' },
+      { plattform: 'facebook', url: 'https://www.facebook.com/profile.php?id=61597345976754', handle: 'Servus TEO' },
+      { plattform: 'linkedin', url: 'https://www.linkedin.com/company/servus-teo/', handle: 'Servus TEO' },
+    ],
   },
 }
 
@@ -136,3 +162,19 @@ export function funktionAn(f: MarkeFunktion): boolean {
 
 /** https://-URL der öffentlichen Website */
 export const MARKE_WEBSITE_URL = `https://${MARKE.websiteHost}`
+
+/**
+ * Profil-Logos für Mail-Fußzeilen (PNG auf der Website, da Mail-Programme kein SVG zeigen).
+ * Leer, wenn die Marke keine Profile hat.
+ */
+export function markenProfilMailHtml(farbeText = '#7A8699'): string {
+  if (!MARKE.profile.length) return ''
+  const basis = MARKE.portalUrl.replace(/\/$/, '')
+  const links = MARKE.profile
+    .map(
+      (p) =>
+        `<a href="${p.url}" style="display:inline-block;margin-right:10px;text-decoration:none;" title="${PROFIL_NAME[p.plattform]}"><img src="${basis}/brand/social/${p.plattform}.png" width="20" height="20" alt="${PROFIL_NAME[p.plattform]}" style="display:block;width:20px;height:20px;border:0;"/></a>`
+    )
+    .join('')
+  return `<p style="margin:12px 0 0;font-size:0;line-height:0;color:${farbeText};">${links}</p>`
+}

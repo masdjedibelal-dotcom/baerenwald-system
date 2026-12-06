@@ -28,7 +28,7 @@ import { filterAdressRueckfragen,type VorOrtRueckfrage } from '@/lib/anfrage-adr
 import { anfrageBetreffNachAnlass } from '@/lib/email/meldung-mail-templates'
 import { formatEuro,formatEuroSpanne } from '@/lib/format/geld-datum'
 import { C } from '@/lib/tokens/colors'
-import { istTeo, MARKE } from '@/lib/marke'
+import { istTeo, MARKE, markenProfilMailHtml } from '@/lib/marke'
 
 function esc(s: string): string {
   return s
@@ -906,6 +906,7 @@ ${o.pre ? `<div style="display:none;max-height:0;overflow:hidden;">${o.pre}</div
   <p style="font-size:12px;color:${leise};margin:0;line-height:1.6;font-family:${schrift};">
     ${esc(o.b.firmenname)} · ${o.websiteKurz} · <a href="tel:${o.telHref}" style="color:${leise};text-decoration:none;">${o.tel}</a>
   </p>
+  ${markenProfilMailHtml(leise)}
   ${o.disclaimerHtml}
   <p style="margin:12px 0 0;line-height:0;"><span style="display:inline-block;width:6px;height:6px;border-radius:3px;background:#E8A317;"></span></p>
 </td></tr>
