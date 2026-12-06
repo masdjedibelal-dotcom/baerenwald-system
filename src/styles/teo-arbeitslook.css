@@ -1,0 +1,131 @@
+/*
+ * Servus TEO CRM: Arbeits-Look (06.12.2026, Vorbild Pipedrive).
+ * Das CRM ist ein Werkzeug, keine Website: ruhigere Schrift (Inter, 14 px), kleinere Radien,
+ * Linien statt Schatten, kompaktere Zeilen, Zahlen in Spalten. Farben und Aufbau bleiben.
+ * Wirkt nur bei data-marke="teo" und wird nach teo-website-look.css geladen.
+ */
+
+/* ── Grundwerte ─────────────────────────────────────────── */
+:root[data-marke='teo'] {
+  --app-font-scale: 1.04;
+  --r: 10px;
+  --r-card: 12px;
+  --r-lg: 14px;
+  --r-sheet: 16px;
+  --r-field: 8px;
+  --r-button: 8px;
+  --teo-schatten: 0 1px 2px rgba(11, 31, 58, 0.05);
+  --teo-tiefe-1: 0 1px 2px rgba(11, 31, 58, 0.05);
+  --shadow: var(--teo-schatten);
+  --shadow-mobile: var(--teo-schatten);
+}
+:root[data-marke='teo'] body {
+  font-family: var(--font-teo-app), -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+  letter-spacing: -0.006em;
+}
+/* Beträge, Daten, Zähler: Ziffern gleich breit, damit Spalten sauber stehen */
+:root[data-marke='teo'] :is(.vg-wert, .vg-datum, .kpi-val, .chip-count, td) {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── Überschriften: kleiner, weniger fett ───────────────── */
+:root[data-marke='teo'] .dh-title { font-size: clamp(22px, 2vw, 26px); font-weight: 600; letter-spacing: -0.02em; line-height: 1.2; }
+:root[data-marke='teo'] .card-h .title,
+:root[data-marke='teo'] .card-title { font-size: 15px; font-weight: 600; letter-spacing: -0.01em; }
+:root[data-marke='teo'] .card-h { padding: 14px 20px 12px; }
+:root[data-marke='teo'] .card-b { padding-left: 20px; padding-right: 20px; }
+:root[data-marke='teo'] .dashboard-page .dash-hero > div:first-child > div:last-child {
+  font-size: clamp(22px, 2.2vw, 28px);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+:root[data-marke='teo'] .kpi-val { font-size: 26px; font-weight: 600; letter-spacing: -0.02em; }
+:root[data-marke='teo'] .kpi-label { font-size: 13px; font-weight: 500; }
+
+/* ── Menü links und Kopf ────────────────────────────────── */
+:root[data-marke='teo'] .sidebar-icon { border-radius: var(--r-sm); font-weight: 500; }
+:root[data-marke='teo'] .sidebar-icon.active { font-weight: 600; }
+:root[data-marke='teo'] .sidebar-section { font-weight: 600; letter-spacing: 0.06em; }
+:root[data-marke='teo'] .topbar-search-field { border-radius: var(--r-sm); background: #ffffff; }
+:root[data-marke='teo'] .topbar-icon-btn { border-radius: var(--r-sm); }
+
+/* ── Knöpfe, Filter, Status ─────────────────────────────── */
+:root[data-marke='teo'] .btn { border-radius: var(--r-sm); font-weight: 600; }
+@media (min-width: 768px) {
+  :root[data-marke='teo'] .btn:not(.icon):not(.switch):not(.sm) { height: 34px; padding: 0 14px; }
+}
+:root[data-marke='teo'] .chip {
+  height: 30px;
+  padding: 0 12px;
+  border-radius: var(--r-sm);
+  font-size: 13px;
+  font-weight: 600;
+}
+:root[data-marke='teo'] :is(.segment-toggle, .seg, .segment-toggle-btn, .seg button) { border-radius: var(--r-sm); }
+:root[data-marke='teo'] :is(.segment-toggle-btn, .seg button) { font-weight: 600; }
+:root[data-marke='teo'] .badge { border-radius: var(--r-xs); padding: 2px 8px; font-size: 12.5px; font-weight: 600; }
+:root[data-marke='teo'] .pager-btn { border-radius: var(--r-sm); }
+:root[data-marke='teo'] .phase-steps__step { font-weight: 600; }
+
+/* ── Karten: Linie statt Schatten ───────────────────────── */
+:root[data-marke='teo'] :is(.card, .listcard, .kpi-tile) { box-shadow: var(--teo-schatten); }
+:root[data-marke='teo'] .mkt-kpi { border-radius: var(--r-card); }
+
+/* ── Detailseite ────────────────────────────────────────── */
+:root[data-marke='teo'] .dshell-navitem { border-radius: var(--r-sm); }
+:root[data-marke='teo'] .dshell-navitem.active { font-weight: 600; box-shadow: none; background: var(--teo-blau-bg); color: var(--teo-navy); }
+:root[data-marke='teo'] .dshell-tab-mobile { border-radius: var(--r-sm); }
+:root[data-marke='teo'] .prop { padding: 6px 0; min-height: 38px; }
+:root[data-marke='teo'] .prop-l { font-size: 13px; font-weight: 500; }
+:root[data-marke='teo'] .prop-v { font-weight: 500; }
+
+/* ── Vorgangsliste am Rechner: dichter, ruhiger ─────────── */
+@media (min-width: 768px) {
+  :root[data-marke='teo'] .vg-row { padding-top: 8px; padding-bottom: 8px; }
+  :root[data-marke='teo'] .vg-row.head { font-size: 12.5px; font-weight: 600; color: var(--text-3); }
+  :root[data-marke='teo'] .vg-row .vg-zust { font-weight: 400; color: var(--text-3); }
+}
+
+/* ── Handy: Liste als eine Karte mit Trennlinien statt vieler Einzelkarten ─ */
+@media (max-width: 767px) {
+  :root[data-marke='teo'] .listcard.listcard--cols {
+    background: #ffffff;
+    border: 1px solid var(--teo-linie);
+    border-radius: var(--r-card);
+    box-shadow: none;
+    overflow: hidden;
+  }
+  :root[data-marke='teo'] .listcard.listcard--cols .vg-row.vg-row--vorgang {
+    border: 0 !important;
+    border-bottom: 1px solid var(--teo-linie) !important;
+    border-radius: 0;
+    box-shadow: none;
+    margin-bottom: 0;
+  }
+  /* Jede Zeile steckt in eigener Hülle (Wischen) – darum kein :last-child; die letzte Linie verdeckt der Kartenrand */
+  /* Zeile: Titel, darunter Status und Zuständig in einer Zeile; Wert/Fälligkeit nur, wenn vorhanden */
+  :root[data-marke='teo'] .vg-mit-zust .vg-row--vorgang {
+    padding: 10px 16px;
+    row-gap: 4px;
+    grid-template-areas:
+      "title   title  actions"
+      "status  zust   zust"
+      "wert    datum  datum";
+  }
+  :root[data-marke='teo'] .vg-row .vg-leer { display: none; }
+  :root[data-marke='teo'] .listbar-chips .chip {
+    height: 34px;
+    min-height: 34px;
+    padding: 0 12px;
+    border-radius: var(--r-sm);
+    box-shadow: none;
+  }
+}
+
+/* ── Handy: Detailkopf ruhiger ──────────────────────────── */
+@media (max-width: 767px) {
+  :root[data-marke='teo'] .detail-entity-hero .detail-head .dh-title { font-size: 22px; font-weight: 600; }
+  :root[data-marke='teo'] .detail-entity-hero .detail-quickbar__btn { border-radius: var(--r-card); box-shadow: none; }
+  :root[data-marke='teo'] .dshell-tab-mobile { height: 36px; min-height: 36px; padding: 0 12px; font-size: 14px; font-weight: 600; }
+}
