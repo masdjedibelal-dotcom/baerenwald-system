@@ -333,7 +333,6 @@
 
 /* ── Handy: Aktionsleiste im Detail – Knöpfe gleich geformt, Leiste nur leicht gerundet ─ */
 @media (max-width: 767px) {
-  :root[data-marke='teo'] .detail-mobile-action-bar { border-radius: var(--r-lg) !important; padding: 6px; }
   :root[data-marke='teo'] .detail-mobile-action-bar .btn.btn,
   :root[data-marke='teo'] :is(.detail-mobile-action-bar__stift, .detail-mobile-action-bar__more, .detail-mobile-action-bar__primary, .detail-mobile-action-bar__secondary) {
     border-radius: var(--r-sm) !important;
@@ -353,3 +352,75 @@
 :root[data-marke='teo'] .vg-zust__name { border-radius: var(--r-xs); font-weight: 500; }
 /* Editor: leere Seitenleiste (keine Angaben) nicht als leerer Kasten zeigen */
 :root[data-marke='teo'] .document-canvas__meta:has(> .document-canvas__meta-scroll:empty) { visibility: hidden; }
+
+/* ── Dashboard: Zeitraum als ein Umschalter (wie Segment-Wahl), nicht sechs Einzelknöpfe ─ */
+:root[data-marke='teo'] .dash-zeitraum-chips .chiprow {
+  display: inline-flex;
+  flex-wrap: nowrap;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--teo-linie);
+  border-radius: var(--r-sm);
+  background: var(--teo-linie-fein);
+}
+:root[data-marke='teo'] .dash-zeitraum-chips .chip {
+  height: 28px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--r-xs);
+  background: transparent;
+  box-shadow: none;
+  color: var(--text-2, #44546a);
+  font-weight: 500;
+}
+:root[data-marke='teo'] .dash-zeitraum-chips .chip:hover:not(.active) { background: rgba(255, 255, 255, 0.6); }
+:root[data-marke='teo'] .dash-zeitraum-chips .chip.active {
+  background: #ffffff;
+  color: var(--teo-navy);
+  font-weight: 600;
+  box-shadow: var(--sh-1);
+}
+
+/* ── Handy: Menüleiste und Aktionsleiste fest am unteren Rand statt schwebender Kapsel ─ */
+@media (max-width: 767px) {
+  :root[data-marke='teo'] .bottomnav {
+    left: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    height: 56px;
+    padding-bottom: env(safe-area-inset-bottom, 0px) !important;
+    border: 0 !important;
+    border-top: 1px solid var(--teo-linie) !important;
+    border-radius: 0 !important;
+    background: #ffffff !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    box-shadow: none !important;
+  }
+  :root[data-marke='teo'] .bottomnav-item.active { margin: 0; }
+  :root[data-marke='teo'] .bottomnav-item.active::before { display: none !important; }
+  :root[data-marke='teo'] .bottomnav-item.active,
+  :root[data-marke='teo'] .bottomnav-item.active .bottomnav-item__lbl,
+  :root[data-marke='teo'] .bottomnav-item.active .mock-icon { color: var(--teo-blau) !important; }
+  :root[data-marke='teo'] .bottomnav-item__lbl { font-weight: 500; }
+  :root[data-marke='teo'] .bottomnav-item.active .bottomnav-item__lbl { font-weight: 600; }
+  :root[data-marke='teo'] { --mobile-bottom-nav-height: calc(57px + env(safe-area-inset-bottom, 0px)) !important; }
+  :root[data-marke='teo']:has(.detail-mobile-action-bar) { --mobile-bottom-nav-height: 0px !important; }
+
+  :root[data-marke='teo'] .detail-mobile-action-bar {
+    left: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    padding: 8px 12px calc(8px + env(safe-area-inset-bottom, 0px)) !important;
+    border: 0 !important;
+    border-top: 1px solid var(--teo-linie) !important;
+    border-radius: 0 !important;
+    background: #ffffff !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    box-shadow: none !important;
+  }
+  /* Verlauf unter schwebenden Leisten entfällt – Leisten sind jetzt deckend */
+  :root[data-marke='teo'] body:has(.bottomnav)::after,
+  :root[data-marke='teo'] body:has(.detail-mobile-action-bar)::after { display: none; }
+}
