@@ -24,7 +24,14 @@ export async function ladeSocialProfile(): Promise<{ ok: true; zeilen: SocialPro
   const { supabase, gespeichert } = await laden()
   const { data: auth } = await supabase.auth.getUser()
   if (!auth.user) return { ok: false, message: 'Nicht angemeldet.' }
-  return { ok: true, zeilen: await socialProfileZeilen(gespeichert) }
+  const { zeilen, geaendert } = await socialProfileZeilen(gespeichert)
+  if (geaendert) {
+    const { error } = await supabase
+      .from('einstellungen')
+      .upsert({ key: SOCIAL_KENNZAHLEN_KEY, value: JSON.stringify(gespeichert), updated_at: new Date().toISOString() }, { onConflict: 'key' })
+    if (error) logDbError('dashboard/social-actions:stand', error)
+  }
+  return { ok: true, zeilen }
 }
 
 function zahl(v: unknown): number | null {
