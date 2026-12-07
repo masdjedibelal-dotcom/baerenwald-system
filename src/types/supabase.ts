@@ -59,6 +59,174 @@ export type Database = {
           },
         ]
       }
+      akquise_aktivitaeten: {
+        Row: {
+          art: string
+          created_at: string
+          email_log_id: string | null
+          ergebnis: string | null
+          erstellt_von: string | null
+          erstellt_von_name: string | null
+          id: string
+          notiz: string | null
+          verwaltung_id: string
+        }
+        Insert: {
+          art: string
+          created_at?: string
+          email_log_id?: string | null
+          ergebnis?: string | null
+          erstellt_von?: string | null
+          erstellt_von_name?: string | null
+          id?: string
+          notiz?: string | null
+          verwaltung_id: string
+        }
+        Update: {
+          art?: string
+          created_at?: string
+          email_log_id?: string | null
+          ergebnis?: string | null
+          erstellt_von?: string | null
+          erstellt_von_name?: string | null
+          id?: string
+          notiz?: string | null
+          verwaltung_id?: string
+        }
+        Relationships: []
+      }
+      akquise_verwaltungen: {
+        Row: {
+          anrufe: number
+          anschrift: string | null
+          ansprechpartner: string | null
+          bewertung: number | null
+          bewertungen_anzahl: number | null
+          brief_am: string | null
+          created_at: string
+          email: string | null
+          email_alternativen: string[] | null
+          email_quelle: string | null
+          ergebnis: string | null
+          facebook: string | null
+          firma: string
+          gefunden_ueber: string | null
+          google_kategorie: string | null
+          groesse: string | null
+          groesse_geschaetzt: boolean
+          hinweis: string | null
+          id: string
+          impressum_url: string | null
+          instagram: string | null
+          kunde_id: string | null
+          linkedin: string | null
+          mail_am: string | null
+          maps_url: string | null
+          name_google: string | null
+          notiz: string | null
+          nr: number | null
+          ort: string | null
+          place_id: string | null
+          plz: string | null
+          stand: string
+          strasse: string | null
+          telefon: string | null
+          typ: string | null
+          typ_grund: string | null
+          updated_at: string
+          website: string | null
+          welle: string
+          wiedervorlage: string | null
+          zuletzt_angerufen_am: string | null
+        }
+        Insert: {
+          anrufe?: number
+          anschrift?: string | null
+          ansprechpartner?: string | null
+          bewertung?: number | null
+          bewertungen_anzahl?: number | null
+          brief_am?: string | null
+          created_at?: string
+          email?: string | null
+          email_alternativen?: string[] | null
+          email_quelle?: string | null
+          ergebnis?: string | null
+          facebook?: string | null
+          firma: string
+          gefunden_ueber?: string | null
+          google_kategorie?: string | null
+          groesse?: string | null
+          groesse_geschaetzt?: boolean
+          hinweis?: string | null
+          id?: string
+          impressum_url?: string | null
+          instagram?: string | null
+          kunde_id?: string | null
+          linkedin?: string | null
+          mail_am?: string | null
+          maps_url?: string | null
+          name_google?: string | null
+          notiz?: string | null
+          nr?: number | null
+          ort?: string | null
+          place_id?: string | null
+          plz?: string | null
+          stand?: string
+          strasse?: string | null
+          telefon?: string | null
+          typ?: string | null
+          typ_grund?: string | null
+          updated_at?: string
+          website?: string | null
+          welle?: string
+          wiedervorlage?: string | null
+          zuletzt_angerufen_am?: string | null
+        }
+        Update: {
+          anrufe?: number
+          anschrift?: string | null
+          ansprechpartner?: string | null
+          bewertung?: number | null
+          bewertungen_anzahl?: number | null
+          brief_am?: string | null
+          created_at?: string
+          email?: string | null
+          email_alternativen?: string[] | null
+          email_quelle?: string | null
+          ergebnis?: string | null
+          facebook?: string | null
+          firma?: string
+          gefunden_ueber?: string | null
+          google_kategorie?: string | null
+          groesse?: string | null
+          groesse_geschaetzt?: boolean
+          hinweis?: string | null
+          id?: string
+          impressum_url?: string | null
+          instagram?: string | null
+          kunde_id?: string | null
+          linkedin?: string | null
+          mail_am?: string | null
+          maps_url?: string | null
+          name_google?: string | null
+          notiz?: string | null
+          nr?: number | null
+          ort?: string | null
+          place_id?: string | null
+          plz?: string | null
+          stand?: string
+          strasse?: string | null
+          telefon?: string | null
+          typ?: string | null
+          typ_grund?: string | null
+          updated_at?: string
+          website?: string | null
+          welle?: string
+          wiedervorlage?: string | null
+          zuletzt_angerufen_am?: string | null
+        }
+        Relationships: []
+      }
       akten_notizen: {
         Row: {
           bezug_typ: string

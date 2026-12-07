@@ -92,6 +92,7 @@ export const MEHR_TILE_NAV: Array<{
   { href: '/handwerker', iconName: 'tool', label: COPY_ROLE.partner, desc: 'Ausführungspartner' },
   { href: '/einstellungen', iconName: 'settings', label: 'Einstellungen', desc: 'Firma & Team' },
   // Servus TEO: von Mietern/Eigentümern auf der Website genannte Verwaltungen (Akquise)
+  ...(istTeo ? [{ href: '/akquise', iconName: 'checklist', label: 'Akquise', desc: 'Verwaltungen anschreiben' }] : []),
   ...(istTeo ? [{ href: '/kunden/genannte-verwaltungen', iconName: 'building', label: 'Genannte Verwaltungen', desc: 'Aus Website-Meldungen' }] : []),
 ]
 
@@ -120,6 +121,7 @@ export const ROUTE_META: Record<string, RouteMetaDef> = {
   },
   '/handwerker': { title: COPY_ROLE.partner },
   '/kunden': { title: 'Kunden' },
+  '/akquise': { title: 'Akquise' },
   '/angebote': {
     title: 'Angebote',
     cta: { label: CREATE_ENTRY_LABELS.angebot, href: createAngebotHref() },

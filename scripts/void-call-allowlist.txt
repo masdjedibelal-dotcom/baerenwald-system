@@ -185,3 +185,13 @@ setKundeDokumentFuerKunde
 ladeVorgangMails
 ladeMailInhalt
 ladeTabNeuigkeiten
+ladeAkquiseMailVorlagen
+vorschauAkquiseMail
+nurAbhaken
+vorlageSpeichern
+ladeAkquiseVerlauf
+stand
+alsKunde
+notizSpeichern
+briefUmschalten
+bulkBrief

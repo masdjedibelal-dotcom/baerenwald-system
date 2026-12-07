@@ -458,3 +458,66 @@
   .social-werte .mkt-kpi-row { flex-wrap: wrap; }
   .social-link { font-size: 0; gap: 0; padding: 8px; }
 }
+
+/* Akquise (Hausverwaltungen anschreiben): Suche, Filter-Chips (je Chip ein Blatt), Tabelle mit Schritt-Knöpfen, Detail-Blatt */
+.akq { display: grid; gap: 12px; min-width: 0; }
+.akq-suche .input { display: flex; align-items: center; gap: 8px; max-width: 520px; }
+.akq-suche .input input { flex: 1 1 auto; min-width: 0; }
+.akq-filterleiste { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.akq-summe { margin: 0; font-size: var(--fs-meta, 12.5px); color: var(--text-3); }
+.akq-summe strong { color: var(--text); font-weight: 600; }
+.akq-faellig { color: var(--danger, #c0392b); font-weight: 500; }
+.akq-tabelle { --list-cols: 28px minmax(180px, 2.2fr) minmax(110px, 1fr) minmax(160px, 1.4fr) 236px minmax(110px, 0.9fr) 120px; }
+.akq-tabelle .list-row { grid-template-columns: var(--list-cols); cursor: pointer; }
+.akq-tabelle .list-row.sel { background: var(--bg-soft, #f3f5f8); }
+.akq-th { font-size: var(--fs-meta, 12.5px); color: var(--text-3); font-weight: 500; }
+.akq-zelle-name { display: grid; min-width: 0; }
+.akq-zelle-name strong { font-weight: 600; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.akq-zelle-name span, .akq-zelle-meta { font-size: var(--fs-meta, 12.5px); color: var(--text-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.akq-zelle-kontakt { display: grid; min-width: 0; font-size: var(--fs-meta, 12.5px); color: var(--text-2); }
+.akq-zelle-kontakt span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.akq-leer { color: var(--text-3); font-style: italic; }
+.akq-schritte { display: flex; gap: 4px; flex-wrap: nowrap; }
+.akq-schritte .btn.akq-schritt { height: 28px; min-height: 28px; padding: 0 8px; gap: 4px; font-size: var(--fs-meta, 12.5px); font-weight: 500; color: var(--text-3); border: 1px dashed var(--border); background: transparent; }
+.akq-schritte .btn.akq-schritt:hover { color: var(--text); border-style: solid; }
+.akq-schritte .btn.akq-schritt.erledigt { color: var(--ok, #1e7d4f); border: 1px solid color-mix(in srgb, var(--ok, #1e7d4f) 35%, transparent); background: color-mix(in srgb, var(--ok, #1e7d4f) 8%, transparent); }
+.akq-schritte .btn.akq-schritt.erledigt .mock-icon { color: inherit; }
+.akq-stand { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: var(--r-pill); font-size: var(--fs-meta, 12.5px); font-weight: 500; white-space: nowrap; background: var(--bg-soft, #f3f5f8); color: var(--text-2); border: 0.5px solid var(--border); }
+.akq-stand--angeschrieben { background: #eef3fb; color: #2b4f86; border-color: #d3dff2; }
+.akq-stand--im_gespraech { background: #fdf6e7; color: #8a5a00; border-color: #f2e2bb; }
+.akq-stand--termin { background: #f1ecfb; color: #5b3d99; border-color: #ddd2f3; }
+.akq-stand--kunde { background: #e9f6ef; color: #1e7d4f; border-color: #c9e8d6; }
+.akq-stand--kein_interesse { background: #f6f6f6; color: #8a8f98; border-color: #e3e5e8; }
+.akq-karten { display: grid; gap: 8px; }
+.akq-karte { border: 1px solid var(--border); border-radius: var(--r-card, 12px); background: var(--card); padding: 12px; display: grid; gap: 10px; cursor: pointer; }
+.akq-karte-kopf { display: flex; gap: 8px; align-items: flex-start; justify-content: space-between; min-width: 0; }
+.akq-karte-name { display: grid; min-width: 0; }
+.akq-karte-name strong { font-weight: 600; color: var(--text); }
+.akq-karte-name span, .akq-karte-wv { font-size: var(--fs-meta, 12.5px); color: var(--text-3); }
+.akq-karte .akq-schritte .btn.akq-schritt { flex: 1 1 0; justify-content: center; height: 34px; min-height: 34px; }
+.akq-filterblatt { display: grid; gap: 14px; }
+.akq-filterblatt .chiprow { margin-bottom: 0; }
+.akq-form { display: grid; gap: 14px; }
+.akq-form .chiprow { margin-bottom: 0; }
+.akq-wv { display: grid; gap: 8px; }
+.akq-tel { display: inline-flex; font-weight: 600; color: var(--teo-navy, var(--text)); text-decoration: none; padding: 10px 12px; border: 1px solid var(--border); border-radius: var(--r-sm, 8px); width: fit-content; }
+.akq-hinweis { margin: 0; font-size: var(--fs-meta, 12.5px); color: var(--text-3); line-height: 1.5; }
+.akq-hinweis a { color: inherit; text-decoration: underline; }
+.akq-alternativen { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: -6px; font-size: var(--fs-meta, 12.5px); color: var(--text-3); }
+.akq-detail { display: grid; gap: 18px; }
+.akq-block { display: grid; gap: 6px; }
+.akq-block .chiprow { margin-bottom: 0; }
+.akq-schritte-gross { display: flex; flex-wrap: wrap; gap: 6px; }
+.akq-kopf-nav { display: flex; gap: 2px; align-items: center; }
+.akq-quelle { color: var(--text-3); font-size: var(--fs-meta, 12.5px); }
+.akq-social { display: flex; flex-wrap: wrap; gap: 6px 14px; padding-top: 4px; font-size: var(--fs-meta, 12.5px); }
+.akq-social a, .akq-detail .prop-v a { color: var(--teo-navy, var(--text)); }
+.akq-verlauf { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.akq-verlauf li { border-left: 2px solid var(--border); padding-left: 10px; }
+.akq-verlauf-kopf { font-size: var(--fs-meta, 12.5px); color: var(--text-2); }
+.akq-verlauf-kopf strong { font-weight: 600; color: var(--text); }
+.akq-verlauf-text { font-size: var(--fs-text); color: var(--text-2); white-space: pre-wrap; margin-top: 2px; }
+@media (max-width: 640px) {
+  .akq-filterleiste { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 -16px; padding: 0 16px; }
+  .akq-filterleiste .chip { flex: none; }
+}
