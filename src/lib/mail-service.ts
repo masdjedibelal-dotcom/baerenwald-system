@@ -98,8 +98,8 @@ function normalizeRecipients(list?: string | string[]): string[] | undefined {
   return normalized.length ? normalized : undefined
 }
 
-/** Mails mit Anmelde-/Reset-Links: nie in Kopie an andere Postfächer. */
-const OHNE_BCC_IMMER_TYPEN = new Set(['crm_password_reset'])
+/** Ohne Inhaber-Kopie: Passwort-Mails (Anmelde-Links); Akquise, weil die Kopie sonst als „geöffnet/geklickt“ mitzählt. */
+const OHNE_BCC_IMMER_TYPEN = new Set(['crm_password_reset', 'freitext_akquise'])
 
 function resolveBccBasis(opts: SendMailOptions): string[] | undefined {
   if (opts.bcc !== undefined) {
