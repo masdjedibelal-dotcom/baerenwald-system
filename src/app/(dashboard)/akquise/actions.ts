@@ -286,19 +286,19 @@ function akquiseAnrede(z: AkquiseZeile): string {
 function akquiseImpressumHtml(): string {
   const f = MARKE.firma
   const web = f.website.replace(/^https?:\/\//, '')
-  return `<p style="font-size:11px;color:${AKQ_LEISE};margin:14px 0 0;line-height:1.55;font-family:${AKQ_SCHRIFT};">${escHtml(MARKE.name)} · Belal Masdjedi<br/>${escHtml(`${f.strasse} ${f.hausnummer}`)}, ${escHtml(`${f.plz} ${f.ort}`)}<br/>Telefon ${escHtml(f.telefon)} · <a href="mailto:${escHtml(f.email)}" style="color:${AKQ_LEISE};">${escHtml(f.email)}</a> · <a href="https://${escHtml(web)}" style="color:${AKQ_LEISE};">${escHtml(web)}</a></p>`
+  return `<p style="font-size:12px;color:${AKQ_LEISE};margin:14px 0 0;line-height:1.55;font-family:${AKQ_SCHRIFT};">${escHtml(MARKE.name)}<br/>${escHtml(`${f.strasse} ${f.hausnummer}`)}, ${escHtml(`${f.plz} ${f.ort}`)}<br/>Telefon ${escHtml(f.telefon)} · <a href="mailto:${escHtml(f.email)}" style="color:${AKQ_LEISE};">${escHtml(f.email)}</a> · <a href="https://${escHtml(web)}" style="color:${AKQ_LEISE};">${escHtml(web)}</a></p>`
 }
 
 async function akquiseMailHtml(z: AkquiseZeile, bodyHtml: string, emailLogId?: string) {
   const branding = await getMailBranding()
-  const absatz = `font-size:14px;color:${AKQ_TEXT};line-height:1.6;font-family:${AKQ_SCHRIFT};`
+  const absatz = `font-size:15px;color:${AKQ_TEXT};line-height:1.6;font-family:${AKQ_SCHRIFT};`
   const inhalt = plainTextToMailParagraphs(bodyHtml)
   const content = [
     emailLogId ? emailLogHtmlMarker(emailLogId) : '',
     `<div style="${absatz}">`,
     `<p style="margin:0 0 12px;">${akquiseAnrede(z)}</p>`,
     inhalt,
-    `<p style="margin:16px 0 0;">Viele Grüße<br/><strong>Belal Masdjedi</strong><br/>${escHtml(MARKE.name)}</p>`,
+    `<p style="margin:16px 0 0;">Viele Grüße<br/><strong>${escHtml(MARKE.team)}</strong></p>`,
     `</div>`,
   ].join('')
   return mailHtmlBase(content, '', branding, undefined, {
