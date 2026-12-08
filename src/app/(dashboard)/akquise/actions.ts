@@ -289,6 +289,12 @@ function akquiseImpressumHtml(): string {
   return `<p style="font-size:12px;color:${AKQ_LEISE};margin:14px 0 0;line-height:1.55;font-family:${AKQ_SCHRIFT};">${escHtml(MARKE.name)}<br/>${escHtml(`${f.strasse} ${f.hausnummer}`)}, ${escHtml(`${f.plz} ${f.ort}`)}<br/>Telefon ${escHtml(f.telefon)} · <a href="mailto:${escHtml(f.email)}" style="color:${AKQ_LEISE};">${escHtml(f.email)}</a> · <a href="https://${escHtml(web)}" style="color:${AKQ_LEISE};">${escHtml(web)}</a></p>`
 }
 
+/** Knopf zur HV-Seite der Website (mit UTM, damit Besuche aus dem Mailing messbar sind). */
+function akquiseWebsiteKnopf(): string {
+  const url = `https://${MARKE.websiteHost}/verwaltung?utm_source=akquise&utm_medium=email&utm_campaign=erstkontakt`
+  return `<table cellpadding="0" cellspacing="0" role="presentation" style="margin:20px 0 4px;"><tr><td style="background:#0B1F3A;border-radius:10px;"><a href="${url}" style="display:inline-block;padding:12px 22px;font-size:15px;font-weight:700;color:#FFFFFF;text-decoration:none;font-family:${AKQ_SCHRIFT};">So arbeiten wir – zur Website</a></td></tr></table>`
+}
+
 async function akquiseMailHtml(z: AkquiseZeile, bodyHtml: string, emailLogId?: string) {
   const branding = await getMailBranding()
   const absatz = `font-size:15px;color:${AKQ_TEXT};line-height:1.6;font-family:${AKQ_SCHRIFT};`
@@ -298,6 +304,7 @@ async function akquiseMailHtml(z: AkquiseZeile, bodyHtml: string, emailLogId?: s
     `<div style="${absatz}">`,
     `<p style="margin:0 0 12px;">${akquiseAnrede(z)}</p>`,
     inhalt,
+    akquiseWebsiteKnopf(),
     `<p style="margin:16px 0 0;">Viele Grüße<br/><strong>${escHtml(MARKE.team)}</strong></p>`,
     `</div>`,
   ].join('')
