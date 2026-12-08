@@ -482,6 +482,8 @@
 .akq-schritte .btn.akq-schritt:hover { color: var(--text); border-style: solid; }
 .akq-schritte .btn.akq-schritt.erledigt { color: var(--ok, #1e7d4f); border: 1px solid color-mix(in srgb, var(--ok, #1e7d4f) 35%, transparent); background: color-mix(in srgb, var(--ok, #1e7d4f) 8%, transparent); }
 .akq-schritte .btn.akq-schritt.erledigt .mock-icon { color: inherit; }
+.akq-schritte .btn.akq-schritt .akq-mailstatus { font-weight: 600; margin-left: 2px; }
+.akq-schritte .btn.akq-schritt.erledigt.problem { color: var(--danger, #b42318); border-color: color-mix(in srgb, var(--danger, #b42318) 35%, transparent); background: color-mix(in srgb, var(--danger, #b42318) 8%, transparent); }
 .akq-stand { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: var(--r-pill); font-size: var(--fs-meta, 12.5px); font-weight: 500; white-space: nowrap; background: var(--bg-soft, #f3f5f8); color: var(--text-2); border: 0.5px solid var(--border); }
 .akq-stand--angeschrieben { background: #eef3fb; color: #2b4f86; border-color: #d3dff2; }
 .akq-stand--im_gespraech { background: #fdf6e7; color: #8a5a00; border-color: #f2e2bb; }

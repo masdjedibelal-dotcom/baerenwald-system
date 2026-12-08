@@ -111,6 +111,10 @@ export type AkquiseZeile = {
   hinweis: string | null
   brief_am: string | null
   mail_am: string | null
+  /** Stand der letzten Mail (Resend-Webhook): gesendet | zugestellt | geoeffnet | geklickt | verzoegert | unzustellbar | spam */
+  mail_status: string | null
+  mail_oeffnungen: number
+  mail_klicks: number
   anrufe: number
   zuletzt_angerufen_am: string | null
   wiedervorlage: string | null
@@ -119,7 +123,7 @@ export type AkquiseZeile = {
 }
 
 export const AKQUISE_SPALTEN =
-  'id, nr, welle, firma, name_google, strasse, plz, ort, anschrift, telefon, website, email, email_quelle, email_alternativen, instagram, facebook, linkedin, ansprechpartner, impressum_url, typ, typ_grund, google_kategorie, bewertung, bewertungen_anzahl, maps_url, groesse, groesse_geschaetzt, stand, ergebnis, notiz, hinweis, brief_am, mail_am, anrufe, zuletzt_angerufen_am, wiedervorlage, kunde_id, updated_at'
+  'id, nr, welle, firma, name_google, strasse, plz, ort, anschrift, telefon, website, email, email_quelle, email_alternativen, instagram, facebook, linkedin, ansprechpartner, impressum_url, typ, typ_grund, google_kategorie, bewertung, bewertungen_anzahl, maps_url, groesse, groesse_geschaetzt, stand, ergebnis, notiz, hinweis, brief_am, mail_am, mail_status, mail_oeffnungen, mail_klicks, anrufe, zuletzt_angerufen_am, wiedervorlage, kunde_id, updated_at'
 
 export type AkquiseAktivitaet = {
   id: string

@@ -97,6 +97,10 @@ export type Database = {
       }
       akquise_verwaltungen: {
         Row: {
+          mail_email_log_id: string | null
+          mail_status: string | null
+          mail_oeffnungen: number
+          mail_klicks: number
           anrufe: number
           anschrift: string | null
           ansprechpartner: string | null
@@ -140,6 +144,10 @@ export type Database = {
           zuletzt_angerufen_am: string | null
         }
         Insert: {
+          mail_email_log_id?: string | null
+          mail_status?: string | null
+          mail_oeffnungen?: number
+          mail_klicks?: number
           anrufe?: number
           anschrift?: string | null
           ansprechpartner?: string | null
@@ -183,6 +191,10 @@ export type Database = {
           zuletzt_angerufen_am?: string | null
         }
         Update: {
+          mail_email_log_id?: string | null
+          mail_status?: string | null
+          mail_oeffnungen?: number
+          mail_klicks?: number
           anrufe?: number
           anschrift?: string | null
           ansprechpartner?: string | null
@@ -3159,6 +3171,14 @@ export type Database = {
       }
       email_log: {
         Row: {
+          zugestellt_am: string | null
+          geoeffnet_am: string | null
+          oeffnungen: number
+          geklickt_am: string | null
+          klicks: number
+          unzustellbar_am: string | null
+          spam_am: string | null
+          zustell_info: string | null
           an_email: string | null
           an_name: string | null
           angebot_id: string | null
@@ -3188,6 +3208,14 @@ export type Database = {
           von_email: string | null
         }
         Insert: {
+          zugestellt_am?: string | null
+          geoeffnet_am?: string | null
+          oeffnungen?: number
+          geklickt_am?: string | null
+          klicks?: number
+          unzustellbar_am?: string | null
+          spam_am?: string | null
+          zustell_info?: string | null
           an_email?: string | null
           an_name?: string | null
           angebot_id?: string | null
@@ -3217,6 +3245,14 @@ export type Database = {
           von_email?: string | null
         }
         Update: {
+          zugestellt_am?: string | null
+          geoeffnet_am?: string | null
+          oeffnungen?: number
+          geklickt_am?: string | null
+          klicks?: number
+          unzustellbar_am?: string | null
+          spam_am?: string | null
+          zustell_info?: string | null
           an_email?: string | null
           an_name?: string | null
           angebot_id?: string | null

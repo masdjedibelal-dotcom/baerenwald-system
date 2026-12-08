@@ -346,7 +346,13 @@ export async function sendeAkquiseMail(
     emailLogId,
   })
   if (!r.success) return { ok: false, message: r.error ?? 'Versand fehlgeschlagen.' }
-  const patch: Record<string, unknown> = { mail_am: heute() }
+  const patch: Record<string, unknown> = {
+    mail_am: heute(),
+    mail_email_log_id: r.emailLogId ?? emailLogId,
+    mail_status: 'gesendet',
+    mail_oeffnungen: 0,
+    mail_klicks: 0,
+  }
   if (!z.email) patch.email = an
   if (z.stand === 'offen') patch.stand = 'angeschrieben'
   const neu = await aendern(g, id, patch)

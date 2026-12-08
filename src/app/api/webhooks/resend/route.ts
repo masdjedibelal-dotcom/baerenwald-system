@@ -12,6 +12,7 @@ import { logIdAusAntwortAdresse } from '@/lib/kommunikation/antwort-adresse'
 import { crmBasisUrl } from '@/lib/crm-basis-url'
 import { sendMail } from '@/lib/mail-service'
 import { MARKE } from '@/lib/marke'
+import { MAIL_STATUS_EVENTS, verarbeiteMailStatusEvent } from '@/lib/kommunikation/mail-tracking'
 
 type ResendInboundPayload = {
   type?: string
@@ -105,6 +106,12 @@ export async function POST(req: Request) {
     body = JSON.parse(roh) as ResendInboundPayload
   } catch {
     return NextResponse.json({ error: 'Invalid JSON' }, { status: 400 })
+  }
+
+  // Zustellung / Öffnen / Klick / Bounce / Spam → email_log (+ Akquise-Zeile)
+  if (body.type && MAIL_STATUS_EVENTS.has(body.type)) {
+    const r = await verarbeiteMailStatusEvent(JSON.parse(roh) as Parameters<typeof verarbeiteMailStatusEvent>[0])
+    return NextResponse.json(r, { status: r.ok ? 200 : 500 })
   }
 
   if (body.type !== 'email.received' || !body.data) {

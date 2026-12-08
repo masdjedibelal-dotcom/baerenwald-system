@@ -37,6 +37,40 @@ function kurzDatum(iso: string | null): string {
   return iso ? formatDatum(iso).replace(/\.\d{4}$/, '.') : ''
 }
 
+/** Mail-Stand aus dem Resend-Webhook – kurz für den Knopf, lang für den Tooltip. */
+function mailProblem(z: AkquiseZeile): boolean {
+  return z.mail_status === 'unzustellbar' || z.mail_status === 'spam'
+}
+
+function mailStatusKurz(z: AkquiseZeile): string {
+  switch (z.mail_status) {
+    case 'zugestellt':
+      return 'zugestellt'
+    case 'verzoegert':
+      return 'verzögert'
+    case 'geoeffnet':
+      return z.mail_oeffnungen > 1 ? `geöffnet ${z.mail_oeffnungen}×` : 'geöffnet'
+    case 'geklickt':
+      return z.mail_klicks > 1 ? `geklickt ${z.mail_klicks}×` : 'geklickt'
+    case 'unzustellbar':
+      return 'unzustellbar'
+    case 'spam':
+      return 'Spam'
+    default:
+      return ''
+  }
+}
+
+function mailStatusTitel(z: AkquiseZeile): string {
+  const teile = [`Mail verschickt am ${kurzDatum(z.mail_am ?? '')}`]
+  if (z.mail_status === 'unzustellbar') teile.push('nicht zugestellt (Bounce)')
+  else if (z.mail_status === 'spam') teile.push('vom Empfänger als Spam markiert')
+  else if (z.mail_status && z.mail_status !== 'gesendet') teile.push('zugestellt')
+  if (z.mail_oeffnungen > 0) teile.push(`${z.mail_oeffnungen}× geöffnet`)
+  if (z.mail_klicks > 0) teile.push(`${z.mail_klicks}× auf einen Link geklickt`)
+  return teile.join(' · ')
+}
+
 export function AkquiseListeClient({ start }: { start: AkquiseZeile[] }) {
   const isMobile = useIsMobile()
   const [zeilen, setZeilen] = useState<AkquiseZeile[]>(start)
@@ -92,15 +126,21 @@ export function AkquiseListeClient({ start }: { start: AkquiseZeile[] }) {
     const heute = new Date().toISOString().slice(0, 10)
     let brief = 0
     let mail = 0
+    let geoeffnet = 0
+    let geklickt = 0
+    let probleme = 0
     let anruf = 0
     let faellig = 0
     for (const z of gefiltert) {
       if (z.brief_am) brief++
       if (z.mail_am) mail++
+      if (z.mail_oeffnungen > 0 || z.mail_status === 'geoeffnet' || z.mail_status === 'geklickt') geoeffnet++
+      if (z.mail_klicks > 0 || z.mail_status === 'geklickt') geklickt++
+      if (z.mail_status === 'unzustellbar' || z.mail_status === 'spam') probleme++
       if (z.anrufe > 0) anruf++
       if (z.wiedervorlage && z.wiedervorlage <= heute) faellig++
     }
-    return { brief, mail, anruf, faellig }
+    return { brief, mail, geoeffnet, geklickt, probleme, anruf, faellig }
   }, [gefiltert])
 
   const aktiveFilter = (Object.keys(filter) as FilterGruppe[]).reduce((n, g) => n + (filter[g].length ? 1 : 0), 0)
@@ -203,8 +243,8 @@ export function AkquiseListeClient({ start }: { start: AkquiseZeile[] }) {
           type="button"
           sm
           kind="ghost"
-          className={cn('akq-schritt', z.mail_am && 'erledigt')}
-          title={z.mail_am ? 'Mail verschickt' : z.email ? `Mail an ${z.email} schreiben` : 'Mail schreiben (Adresse fehlt noch)'}
+          className={cn('akq-schritt', z.mail_am && 'erledigt', mailProblem(z) && 'problem')}
+          title={z.mail_am ? mailStatusTitel(z) : z.email ? `Mail an ${z.email} schreiben` : 'Mail schreiben (Adresse fehlt noch)'}
           onClick={(e) => {
             e.stopPropagation()
             setMailId(z.id)
@@ -212,6 +252,7 @@ export function AkquiseListeClient({ start }: { start: AkquiseZeile[] }) {
         >
           {z.mail_am ? <MockIcon n="check" ctx="row" size={14} aria-hidden /> : <MockIcon n="mail" ctx="row" size={14} aria-hidden />}
           {z.mail_am ? kurzDatum(z.mail_am) : 'Mail'}
+          {z.mail_am && mailStatusKurz(z) ? <span className="akq-mailstatus">{mailStatusKurz(z)}</span> : null}
         </MockBtn>
         <MockBtn
           type="button"
@@ -261,7 +302,8 @@ export function AkquiseListeClient({ start }: { start: AkquiseZeile[] }) {
       </div>
 
       <p className="akq-summe">
-        <strong>{gefiltert.length}</strong> Verwaltungen · Brief {kennzahlen.brief} · Mail {kennzahlen.mail} · angerufen {kennzahlen.anruf}
+        <strong>{gefiltert.length}</strong> Verwaltungen · Brief {kennzahlen.brief} · Mail {kennzahlen.mail}
+        {kennzahlen.mail ? ` (geöffnet ${kennzahlen.geoeffnet} · geklickt ${kennzahlen.geklickt}${kennzahlen.probleme ? ` · unzustellbar/Spam ${kennzahlen.probleme}` : ''})` : ''} · angerufen {kennzahlen.anruf}
         {kennzahlen.faellig ? (
           <>
             {' · '}
