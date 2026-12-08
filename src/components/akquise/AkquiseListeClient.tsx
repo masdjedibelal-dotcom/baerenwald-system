@@ -1,6 +1,7 @@
 'use client'
 
 import { MockBtn, MockChip, MockEmpty, MockIcon, MockPager, MockSortHead } from '@/components/mock-ui'
+import { MockPopover, MockPopoverMenu, type MockPopoverItem } from '@/components/mock-ui/MockPopover'
 import { MockInput } from '@/components/mock-ui/MockForm'
 import { EditorSheet } from '@/components/surfaces/EditorSheet'
 import { ListInfiniteSentinel } from '@/components/layout/mock'
@@ -8,7 +9,7 @@ import { ListRowCheck } from '@/components/ui/ListRowCheck'
 import { toast } from '@/components/ui/app-toast'
 import { useIsMobile } from '@/hooks/useIsMobile'
 import { useListPage } from '@/hooks/useListPage'
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { cn } from '@/lib/utils'
 import { formatDatum } from '@/lib/format/geld-datum'
 import { setzeBrief } from '@/app/(dashboard)/akquise/actions'
@@ -77,6 +78,10 @@ export function AkquiseListeClient({ start }: { start: AkquiseZeile[] }) {
   const [filter, setFilter] = useState<AkquiseFilter>(STANDARD_FILTER)
   const [suche, setSuche] = useState('')
   const [blatt, setBlatt] = useState<FilterGruppe | 'alle' | null>(null)
+  /** Einzelner Filter: kleines Popover am Chip, wirkt sofort. Nur „Alle Filter“ öffnet das Blatt. */
+  const [pop, setPop] = useState<FilterGruppe | null>(null)
+  const chipRefs = useRef<Partial<Record<FilterGruppe, HTMLSpanElement | null>>>({})
+  const popAnker = useRef<HTMLElement | null>(null)
   const [entwurf, setEntwurf] = useState<AkquiseFilter>(STANDARD_FILTER)
   const [selected, setSelected] = useState<Record<string, boolean>>({})
   const [sortCol, setSortCol] = useState<SortCol | null>(null)
@@ -150,8 +155,24 @@ export function AkquiseListeClient({ start }: { start: AkquiseZeile[] }) {
   const anzeige = isMobile ? infiniteItems : pageItems
 
   function oeffneBlatt(g: FilterGruppe | 'alle') {
+    setPop(null)
     setEntwurf(filter)
     setBlatt(g)
+  }
+
+  function oeffnePop(g: FilterGruppe) {
+    if (pop === g) return setPop(null)
+    popAnker.current = chipRefs.current[g] ?? null
+    setPop(g)
+  }
+
+  /** Popover: Wert direkt im aktiven Filter an-/abwählen. */
+  function popUmschalten(g: FilterGruppe, wert: string) {
+    setFilter((f) => {
+      const liste = f[g] as string[]
+      const neu = liste.includes(wert) ? liste.filter((x) => x !== wert) : [...liste, wert]
+      return { ...f, [g]: neu }
+    })
   }
 
   function umschalten(g: FilterGruppe, wert: string) {
@@ -166,8 +187,8 @@ export function AkquiseListeClient({ start }: { start: AkquiseZeile[] }) {
   const entwurfTreffer = useMemo(() => (blatt ? filterAnwenden(zeilen, entwurf, suche).length : 0), [blatt, zeilen, entwurf, suche])
 
   /** Anzahl je Option innerhalb der übrigen Filter — zeigt, was eine Auswahl bringt. */
-  function optionAnzahl(g: FilterGruppe, wert: string): number {
-    const ohne = { ...entwurf, [g]: [] }
+  function optionAnzahl(g: FilterGruppe, wert: string, basis: AkquiseFilter = entwurf): number {
+    const ohne = { ...basis, [g]: [] }
     return filterAnwenden(zeilen, ohne, suche).filter((z) => passtGruppe(z, g, [wert])).length
   }
 
@@ -289,9 +310,11 @@ export function AkquiseListeClient({ start }: { start: AkquiseZeile[] }) {
           const n = filter[g.key].length
           const text = n === 1 ? (g.optionen.find(([w]) => w === filter[g.key][0])?.[1] ?? g.label) : n > 1 ? `${g.label} (${n})` : g.label
           return (
-            <MockChip key={g.key} active={n > 0} onClick={() => oeffneBlatt(g.key)}>
-              {text}
-            </MockChip>
+            <span key={g.key} ref={(el) => { chipRefs.current[g.key] = el }} style={{ display: 'inline-flex' }}>
+              <MockChip active={n > 0 || pop === g.key} onClick={() => oeffnePop(g.key)}>
+                {text}
+              </MockChip>
+            </span>
           )
         })}
         {aktiveFilter ? (
@@ -419,6 +442,31 @@ export function AkquiseListeClient({ start }: { start: AkquiseZeile[] }) {
           <MockPager pageIndex={pageIndex} totalPages={totalPages} total={total} pageSize={pageSize} unit="Verwaltungen" onPageChange={(p) => setPageIndex(p - 1)} />
         </>
       )}
+
+      <MockPopover open={pop != null} onClose={() => setPop(null)} anchorRef={popAnker} align="left" width={260}>
+        {pop
+          ? (() => {
+              const g = FILTER_GRUPPEN.find((x) => x.key === pop)!
+              const gewaehlt = filter[g.key] as string[]
+              return (
+                <MockPopoverMenu
+                  iconFn={(n) => <MockIcon n={n} ctx="row" size={14} aria-hidden />}
+                  items={[
+                    ...g.optionen.map(([wert, label]) => ({
+                      icon: gewaehlt.includes(wert) ? 'check' : undefined,
+                      label,
+                      hint: String(optionAnzahl(g.key, wert, filter)),
+                      onClick: () => popUmschalten(g.key, wert),
+                    })),
+                    ...(gewaehlt.length
+                      ? (['sep', { label: 'Auswahl aufheben', onClick: () => setFilter((f) => ({ ...f, [g.key]: [] })) }] as MockPopoverItem[])
+                      : []),
+                  ]}
+                />
+              )
+            })()
+          : null}
+      </MockPopover>
 
       <EditorSheet
         open={blatt != null}
