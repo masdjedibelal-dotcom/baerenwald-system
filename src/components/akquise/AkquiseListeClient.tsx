@@ -27,10 +27,14 @@ import {
   type FilterGruppe,
 } from '@/lib/akquise/model'
 import { AkquiseDetailSheet } from '@/components/akquise/AkquiseDetailSheet'
+import { AkquiseFilterBlatt, einzelWert, mitEinzelWert } from '@/components/akquise/AkquiseFilterBlatt'
 import { AkquiseAnrufSheet, AkquiseMailSheet } from '@/components/akquise/AkquiseAktionSheets'
 
-const FILTER_SPEICHER = 'crm.akquise.filter.v1'
-const STANDARD_FILTER: AkquiseFilter = { ...LEERER_FILTER, welle: ['1'] }
+const FILTER_SPEICHER = 'crm.akquise.filter.v2'
+const STANDARD_FILTER: AkquiseFilter = LEERER_FILTER
+/** Oben sichtbar (Dropdown); alles andere im Blatt „Filter“. */
+const SCHNELLFILTER: FilterGruppe[] = ['stand', 'wiedervorlage']
+const SCHNELL_MEHRFACH = new Set<FilterGruppe>(['stand'])
 
 type SortCol = 'firma' | 'ort' | 'stand' | 'wiedervorlage'
 
@@ -77,7 +81,7 @@ export function AkquiseListeClient({ start }: { start: AkquiseZeile[] }) {
   const [zeilen, setZeilen] = useState<AkquiseZeile[]>(start)
   const [filter, setFilter] = useState<AkquiseFilter>(STANDARD_FILTER)
   const [suche, setSuche] = useState('')
-  const [blatt, setBlatt] = useState<FilterGruppe | 'alle' | null>(null)
+  const [blatt, setBlatt] = useState(false)
   /** Einzelner Filter: kleines Popover am Chip, wirkt sofort. Nur „Alle Filter“ öffnet das Blatt. */
   const [pop, setPop] = useState<FilterGruppe | null>(null)
   const chipRefs = useRef<Partial<Record<FilterGruppe, HTMLSpanElement | null>>>({})
@@ -154,10 +158,10 @@ export function AkquiseListeClient({ start }: { start: AkquiseZeile[] }) {
     useListPage(gefiltert, 25, `${JSON.stringify(filter)}|${suche}|${sortCol}|${sortDir}`)
   const anzeige = isMobile ? infiniteItems : pageItems
 
-  function oeffneBlatt(g: FilterGruppe | 'alle') {
+  function oeffneBlatt() {
     setPop(null)
     setEntwurf(filter)
-    setBlatt(g)
+    setBlatt(true)
   }
 
   function oeffnePop(g: FilterGruppe) {
@@ -166,28 +170,27 @@ export function AkquiseListeClient({ start }: { start: AkquiseZeile[] }) {
     setPop(g)
   }
 
-  /** Popover: Wert direkt im aktiven Filter an-/abwählen. */
-  function popUmschalten(g: FilterGruppe, wert: string) {
-    setFilter((f) => {
-      const liste = f[g] as string[]
-      const neu = liste.includes(wert) ? liste.filter((x) => x !== wert) : [...liste, wert]
-      return { ...f, [g]: neu }
-    })
+  /** Schnellfilter-Popover: Stand mehrfach (Häkchen), Welle/Wiedervorlage genau ein Wert. */
+  function popWaehlen(g: FilterGruppe, wert: string) {
+    if (SCHNELL_MEHRFACH.has(g)) {
+      setFilter((f) => {
+        const liste = f[g] as string[]
+        const neu = liste.includes(wert) ? liste.filter((x) => x !== wert) : [...liste, wert]
+        return { ...f, [g]: neu }
+      })
+      return
+    }
+    setFilter((f) => mitEinzelWert(f, g, einzelWert(f, g) === wert ? '' : wert))
+    setPop(null)
   }
 
-  function umschalten(g: FilterGruppe, wert: string) {
-    setEntwurf((f) => {
-      const liste = f[g] as string[]
-      const neu = liste.includes(wert) ? liste.filter((x) => x !== wert) : [...liste, wert]
-      return { ...f, [g]: neu }
-    })
-  }
+  const zaehle = useCallback((f: AkquiseFilter) => filterAnwenden(zeilen, f, suche).length, [zeilen, suche])
 
   /** Treffer, wenn der Entwurf angewendet würde (für „Anwenden (n)“). */
   const entwurfTreffer = useMemo(() => (blatt ? filterAnwenden(zeilen, entwurf, suche).length : 0), [blatt, zeilen, entwurf, suche])
 
   /** Anzahl je Option innerhalb der übrigen Filter — zeigt, was eine Auswahl bringt. */
-  function optionAnzahl(g: FilterGruppe, wert: string, basis: AkquiseFilter = entwurf): number {
+  function optionAnzahl(g: FilterGruppe, wert: string, basis: AkquiseFilter): number {
     const ohne = { ...basis, [g]: [] }
     return filterAnwenden(zeilen, ohne, suche).filter((z) => passtGruppe(z, g, [wert])).length
   }
@@ -241,7 +244,6 @@ export function AkquiseListeClient({ start }: { start: AkquiseZeile[] }) {
   const anrufZeile = anrufId ? (zeilen.find((z) => z.id === anrufId) ?? null) : null
   const mailZeile = mailId ? (zeilen.find((z) => z.id === mailId) ?? null) : null
 
-  const gruppenFuerBlatt = blatt === 'alle' ? FILTER_GRUPPEN : FILTER_GRUPPEN.filter((g) => g.key === blatt)
 
   function schrittZellen(z: AkquiseZeile) {
     return (
@@ -303,16 +305,17 @@ export function AkquiseListeClient({ start }: { start: AkquiseZeile[] }) {
       </div>
 
       <div className="akq-filterleiste" role="group" aria-label="Filter">
-        <MockChip active={aktiveFilter > 0} icon="filter" onClick={() => oeffneBlatt('alle')}>
-          {aktiveFilter ? `Filter (${aktiveFilter})` : 'Alle Filter'}
+        <MockChip active={aktiveFilter > 0} icon="filter" onClick={() => oeffneBlatt()}>
+          {aktiveFilter ? `Filter (${aktiveFilter})` : 'Filter'}
         </MockChip>
-        {FILTER_GRUPPEN.map((g) => {
+        {FILTER_GRUPPEN.filter((g) => SCHNELLFILTER.includes(g.key)).map((g) => {
           const n = filter[g.key].length
           const text = n === 1 ? (g.optionen.find(([w]) => w === filter[g.key][0])?.[1] ?? g.label) : n > 1 ? `${g.label} (${n})` : g.label
           return (
             <span key={g.key} ref={(el) => { chipRefs.current[g.key] = el }} style={{ display: 'inline-flex' }}>
               <MockChip active={n > 0 || pop === g.key} onClick={() => oeffnePop(g.key)}>
                 {text}
+                <MockIcon n="chevron-down" ctx="btn" size={12} aria-hidden />
               </MockChip>
             </span>
           )
@@ -456,7 +459,7 @@ export function AkquiseListeClient({ start }: { start: AkquiseZeile[] }) {
                       icon: gewaehlt.includes(wert) ? 'check' : undefined,
                       label,
                       hint: String(optionAnzahl(g.key, wert, filter)),
-                      onClick: () => popUmschalten(g.key, wert),
+                      onClick: () => popWaehlen(g.key, wert),
                     })),
                     ...(gewaehlt.length
                       ? (['sep', { label: 'Auswahl aufheben', onClick: () => setFilter((f) => ({ ...f, [g.key]: [] })) }] as MockPopoverItem[])
@@ -469,46 +472,20 @@ export function AkquiseListeClient({ start }: { start: AkquiseZeile[] }) {
       </MockPopover>
 
       <EditorSheet
-        open={blatt != null}
-        onClose={() => setBlatt(null)}
-        title={blatt === 'alle' ? 'Filter' : (FILTER_GRUPPEN.find((g) => g.key === blatt)?.label ?? 'Filter')}
-        subtitle="Mehrere Werte in einer Gruppe: einer davon reicht"
+        open={blatt}
+        onClose={() => setBlatt(false)}
+        title="Filter"
         dirty={false}
-        secondary={{
-          label: 'Zurücksetzen',
-          kind: 'ghost',
-          onClick: () =>
-            setEntwurf((f) =>
-              blatt === 'alle' || !blatt ? LEERER_FILTER : { ...f, [blatt]: [] }
-            ),
-        }}
+        secondary={{ label: 'Alles zurücksetzen', kind: 'ghost', onClick: () => setEntwurf(LEERER_FILTER) }}
         primary={{
-          label: `Anwenden (${entwurfTreffer})`,
+          label: `${entwurfTreffer} Verwaltungen anzeigen`,
           onClick: () => {
             setFilter(entwurf)
-            setBlatt(null)
+            setBlatt(false)
           },
         }}
       >
-        <div className="akq-filterblatt">
-          {gruppenFuerBlatt.map((g) => (
-            <section key={g.key}>
-              {blatt === 'alle' ? <div className="form-section-h">{g.label}</div> : null}
-              <div className="chiprow">
-                {g.optionen.map(([wert, label]) => (
-                  <MockChip
-                    key={wert}
-                    active={(entwurf[g.key] as string[]).includes(wert)}
-                    count={optionAnzahl(g.key, wert)}
-                    onClick={() => umschalten(g.key, wert)}
-                  >
-                    {label}
-                  </MockChip>
-                ))}
-              </div>
-            </section>
-          ))}
-        </div>
+        <AkquiseFilterBlatt wert={entwurf} onChange={setEntwurf} anzahl={zaehle} />
       </EditorSheet>
 
       <AkquiseDetailSheet

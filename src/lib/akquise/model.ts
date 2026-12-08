@@ -67,6 +67,7 @@ export function brancheKey(k: string | null | undefined): string {
 
 export const GROESSE_LABEL: Record<string, string> = { klein: 'Klein', mittel: 'Mittel', gross: 'Groß' }
 
+/** Brief-Welle: Auswahl für den Postversand (Welle 1 = erste 100 Briefe). */
 export const WELLE_LABEL: Record<string, string> = { '1': 'Welle 1', spaeter: 'Später', offen: 'Noch nicht eingeplant', nein: 'Kein Brief' }
 
 /** Grobe Lage aus der PLZ: München Stadt (80331–81929) oder Umland. */
@@ -170,12 +171,17 @@ function heuteIso(): string {
   return new Date().toISOString().slice(0, 10)
 }
 
-/** Eine Zeile gegen eine Filtergruppe prüfen (innerhalb einer Gruppe: ODER, zwischen Gruppen: UND). */
+/**
+ * Eine Zeile gegen eine Filtergruppe prüfen. Zwischen Gruppen: UND.
+ * Innerhalb einer Gruppe: ODER (Stand, Typ …) — bei „Schritte“ und „Kontakt“ UND,
+ * weil dort jeder Wert eine eigene Bedingung ist (Brief verschickt UND Mail offen).
+ */
 export function passtGruppe(z: AkquiseZeile, gruppe: FilterGruppe, werte: string[]): boolean {
   if (!werte.length) return true
   const heute = heuteIso()
   const inWoche = new Date(Date.now() + 7 * 86400000).toISOString().slice(0, 10)
-  return werte.some((w) => {
+  const verknuepfung = gruppe === 'schritte' || gruppe === 'kontakt' ? 'every' : 'some'
+  return werte[verknuepfung]((w) => {
     switch (gruppe) {
       case 'welle':
         return z.welle === w
