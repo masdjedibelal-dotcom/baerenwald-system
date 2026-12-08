@@ -288,7 +288,7 @@ export function AkquiseMailSheet({
             <RichTextEditor value={body} onChange={setBody} minHeight={200} />
           </MockField>
           <p className="akq-hinweis">
-            Anrede („Guten Tag,“), Signatur und der Satz zum Abmelden kommen automatisch dazu. Platzhalter in Vorlagen: {'{firma}'}, {'{ansprechpartner}'}.
+            Anrede („Guten Tag Herr …,“ wenn beim Ansprechpartner „Herr/Frau Name“ steht, sonst „Guten Tag,“), Gruß und Absender kommen automatisch dazu. Platzhalter in Vorlagen: {'{firma}'}, {'{ansprechpartner}'}.
           </p>
           <div>
             <MockBtn type="button" kind="ghost" sm icon="device-floppy" onClick={() => { setVorlageName(''); setVorlageBlatt(true) }}>

@@ -88,6 +88,8 @@ export type MailHtmlBaseOptions = {
   portalAudience?: PortalMailAudience
   /** @deprecated Alias für portalLink. */
   statusLink?: string | null
+  /** Zusätzlicher Fuß unter der Firmenzeile (z. B. Impressum bei Akquise-Mails). Fertiges HTML. */
+  fussHtml?: string
 }
 
 export const MAIL_PORTAL_PS_START = '<!--portal-ps-->'
@@ -127,7 +129,7 @@ export function mailHtmlBase(
   const telHref = tel.replace(/\s/g, '')
   const logoBlock = mailLogoMitMarkenname(b, 'onLight')
   // „Sie erhalten diese Mail, weil …“ wird nicht mehr angezeigt — bei Vorgangs-Mails überflüssig
-  const disclaimerHtml = ''
+  const disclaimerHtml = options?.fussHtml ?? ''
   const portalLink =
     options?.portalLink?.trim() ||
     options?.statusLink?.trim() ||

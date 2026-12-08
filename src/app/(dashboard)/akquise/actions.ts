@@ -6,7 +6,10 @@ import { saveKunde } from '@/app/actions/kunden'
 import { requireStaffAndServiceRole } from '@/lib/auth/require-staff-service-role'
 import { logDbError } from '@/lib/errors/log-db-error'
 import { getMailBranding } from '@/lib/get-mail-branding'
-import { buildFreitextKundenMailHtml } from '@/lib/mail/freitext-kunden-mail'
+import { plainTextToMailParagraphs } from '@/lib/mail/freitext-kunden-mail'
+import { mailHtmlBase } from '@/lib/mail-templates'
+import { emailLogHtmlMarker } from '@/lib/kommunikation/types'
+import { MARKE } from '@/lib/marke'
 import { sendMail } from '@/lib/mail-service'
 import { splitStrasseHausnummer } from '@/lib/kunde-stammdaten'
 import {
@@ -265,21 +268,44 @@ export async function speichereAkquiseMailVorlage(input: { name: string; betreff
   return { ok: true }
 }
 
-const ABMELDE_HINWEIS =
-  '<p style="font-size:12px;color:#7A8699;margin:20px 0 0;line-height:1.5;">Sie möchten keine weiteren Nachrichten von uns? Eine kurze Antwort auf diese Mail genügt.</p>'
+const AKQ_TEXT = '#3B4A5E'
+const AKQ_LEISE = '#7A8699'
+const AKQ_SCHRIFT = "Manrope,'Helvetica Neue',Arial,Helvetica,sans-serif"
+
+function escHtml(s: string): string {
+  return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
+}
+
+/** „Herr Schober“ / „Frau Steudle“ aus dem Ansprechpartner-Feld → persönliche Anrede, sonst neutral. */
+function akquiseAnrede(z: AkquiseZeile): string {
+  const erster = z.ansprechpartner?.split(',')[0]?.trim() ?? ''
+  return /^(Herr|Frau)\s+\S/.test(erster) ? `Guten Tag ${escHtml(erster)},` : 'Guten Tag,'
+}
+
+/** Kurzer Absender-Block unter Akquise-Mails: Name, Anschrift, Kontakt — nur das Nötigste. */
+function akquiseImpressumHtml(): string {
+  const f = MARKE.firma
+  const web = f.website.replace(/^https?:\/\//, '')
+  return `<p style="font-size:11px;color:${AKQ_LEISE};margin:14px 0 0;line-height:1.55;font-family:${AKQ_SCHRIFT};">${escHtml(MARKE.name)} · Belal Masdjedi<br/>${escHtml(`${f.strasse} ${f.hausnummer}`)}, ${escHtml(`${f.plz} ${f.ort}`)}<br/>Telefon ${escHtml(f.telefon)} · <a href="mailto:${escHtml(f.email)}" style="color:${AKQ_LEISE};">${escHtml(f.email)}</a> · <a href="https://${escHtml(web)}" style="color:${AKQ_LEISE};">${escHtml(web)}</a></p>`
+}
 
 async function akquiseMailHtml(z: AkquiseZeile, bodyHtml: string, emailLogId?: string) {
   const branding = await getMailBranding()
-  const html = buildFreitextKundenMailHtml({
-    displayName: z.firma,
-    bodyHtml: bodyHtml + ABMELDE_HINWEIS,
+  const absatz = `font-size:14px;color:${AKQ_TEXT};line-height:1.6;font-family:${AKQ_SCHRIFT};`
+  const inhalt = plainTextToMailParagraphs(bodyHtml)
+  const content = [
+    emailLogId ? emailLogHtmlMarker(emailLogId) : '',
+    `<div style="${absatz}">`,
+    `<p style="margin:0 0 12px;">${akquiseAnrede(z)}</p>`,
+    inhalt,
+    `<p style="margin:16px 0 0;">Viele Grüße<br/><strong>Belal Masdjedi</strong><br/>${escHtml(MARKE.name)}</p>`,
+    `</div>`,
+  ].join('')
+  return mailHtmlBase(content, '', branding, undefined, {
     anrede: 'sie',
-    kundeTyp: 'hausverwaltung',
-    branding,
-    statusLink: null,
-    emailLogId: emailLogId ?? null,
+    skipMeinBaerenwaldPs: true,
+    fussHtml: akquiseImpressumHtml(),
   })
-  return html
 }
 
 export async function vorschauAkquiseMail(id: string, bodyHtml: string): Promise<Ok<{ html: string }>> {
