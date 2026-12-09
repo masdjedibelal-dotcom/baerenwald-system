@@ -150,10 +150,10 @@ export async function ladeAkquiseVerlauf(id: string): Promise<Ok<{ verlauf: Akqu
       verlauf.push({
         id: `alt-${logId}`,
         art: altAuto ? 'auto' : 'gelesen',
-        ergebnis: altAuto ? `früher ${alt}× automatisch geöffnet` : `früher ${alt}×`,
-        notiz: altAuto ? 'vor Beginn der genauen Messung – wie die erste Öffnung als Scanner eingeordnet' : 'vor Beginn der genauen Messung – Uhrzeit nicht bekannt',
+        ergebnis: `${erste ? 'weitere ' : ''}${alt}×${altAuto ? ' automatisch' : ''}`,
+        notiz: altAuto ? 'Uhrzeit nicht erfasst (vor Beginn der genauen Messung) – wie die erste Öffnung als Scanner eingeordnet' : 'Uhrzeit nicht erfasst (vor Beginn der genauen Messung)',
         erstellt_von_name: null,
-        created_at: erste ? new Date(Date.parse(erste) - 1000).toISOString() : (log?.zugestellt_am ?? log?.sent_at ?? log?.created_at ?? new Date().toISOString()),
+        created_at: erste ? new Date(Date.parse(erste) + 1000).toISOString() : (log?.zugestellt_am ?? log?.sent_at ?? log?.created_at ?? new Date().toISOString()),
       })
     }
   }
