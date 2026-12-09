@@ -128,7 +128,7 @@ export async function ladeAkquiseVerlauf(id: string): Promise<Ok<{ verlauf: Akqu
       .limit(100),
     g.db
       .from('akquise_web_besuche')
-      .select('id, beginn, sekunden, scroll_max, abschnitte, seiten, mit_einwilligung')
+      .select('id, beginn, sekunden, scroll_max, abschnitte, seiten, mit_einwilligung, automatisch')
       .eq('verwaltung_id', id)
       .order('beginn', { ascending: false })
       .limit(50),
@@ -136,18 +136,43 @@ export async function ladeAkquiseVerlauf(id: string): Promise<Ok<{ verlauf: Akqu
   if (ev.error) logDbError('akquise/actions:verlauf-mail', ev.error)
   if (web.error) logDbError('akquise/actions:verlauf-web', web.error)
   const logId = (zeile.data as { mail_email_log_id: string | null } | null)?.mail_email_log_id
+  const evListe = (ev.data ?? []) as Array<{ id: string; typ: string; zeit: string; sekunden_nach_zustellung: number | null; automatisch: boolean; link: string | null }>
   if (logId) {
-    const { data: l } = await g.db.from('email_log').select('zugestellt_am').eq('id', logId).maybeSingle()
-    const zu = (l as { zugestellt_am: string | null } | null)?.zugestellt_am
-    if (zu) verlauf.push({ id: `zu-${logId}`, art: 'zugestellt', ergebnis: null, notiz: null, erstellt_von_name: null, created_at: zu })
+    const { data: l } = await g.db.from('email_log').select('zugestellt_am, sent_at, created_at, oeffnungen').eq('id', logId).maybeSingle()
+    const log = l as { zugestellt_am: string | null; sent_at: string | null; created_at: string; oeffnungen: number | null } | null
+    if (log?.zugestellt_am) verlauf.push({ id: `zu-${logId}`, art: 'zugestellt', ergebnis: null, notiz: null, erstellt_von_name: null, created_at: log.zugestellt_am })
+    // Öffnungen von vor der genauen Messung haben keinen Zeitpunkt – als Sammel-Eintrag zeigen
+    const alt = Math.max(0, (log?.oeffnungen ?? 0) - evListe.filter((e) => e.typ === 'oeffnung').length)
+    if (alt > 0) {
+      const ersteEv = evListe.filter((e) => e.typ === 'oeffnung').sort((a, b) => (a.zeit < b.zeit ? -1 : 1))[0]
+      const erste = ersteEv?.zeit
+      const altAuto = Boolean(ersteEv?.automatisch)
+      verlauf.push({
+        id: `alt-${logId}`,
+        art: altAuto ? 'auto' : 'gelesen',
+        ergebnis: altAuto ? `früher ${alt}× automatisch geöffnet` : `früher ${alt}×`,
+        notiz: altAuto ? 'vor Beginn der genauen Messung – wie die erste Öffnung als Scanner eingeordnet' : 'vor Beginn der genauen Messung – Uhrzeit nicht bekannt',
+        erstellt_von_name: null,
+        created_at: erste ? new Date(Date.parse(erste) - 1000).toISOString() : (log?.zugestellt_am ?? log?.sent_at ?? log?.created_at ?? new Date().toISOString()),
+      })
+    }
   }
   const dauer = (s: number | null) => (s == null ? '' : s < 120 ? `${s} Sek. nach Zustellung` : s < 7200 ? `${Math.round(s / 60)} Min. nach Zustellung` : `${Math.round(s / 3600)} Std. nach Zustellung`)
-  for (const e of (ev.data ?? []) as Array<{ id: string; typ: string; zeit: string; sekunden_nach_zustellung: number | null; automatisch: boolean; link: string | null }>) {
+  // Echte Öffnungen/Klicks durchnummerieren (ältester = 1.)
+  const nr = new Map<string, number>()
+  for (const typ of ['oeffnung', 'klick']) {
+    evListe
+      .filter((e) => e.typ === typ && !e.automatisch)
+      .sort((a, b) => (a.zeit < b.zeit ? -1 : 1))
+      .forEach((e, i) => nr.set(e.id, i + 1))
+  }
+  for (const e of evListe) {
     const klick = e.typ === 'klick'
+    const n = nr.get(e.id)
     verlauf.push({
       id: `ev-${e.id}`,
       art: e.automatisch ? 'auto' : klick ? 'klick' : 'gelesen',
-      ergebnis: e.automatisch ? (klick ? 'Link automatisch aufgerufen' : 'automatisch geöffnet') : null,
+      ergebnis: e.automatisch ? (klick ? 'Link automatisch aufgerufen' : 'automatisch geöffnet') : n ? `${n}. Mal` : null,
       notiz:
         [dauer(e.sekunden_nach_zustellung), klick && e.link ? `Link: ${e.link}` : '', e.automatisch ? 'Scanner oder Apple-Vorabladen – kein echtes Lesen' : '']
           .filter(Boolean)
@@ -156,7 +181,11 @@ export async function ladeAkquiseVerlauf(id: string): Promise<Ok<{ verlauf: Akqu
       created_at: e.zeit,
     })
   }
-  for (const w of (web.data ?? []) as Array<{ id: string; beginn: string; sekunden: number; scroll_max: number; abschnitte: string[]; seiten: string[]; mit_einwilligung: boolean }>) {
+  for (const w of (web.data ?? []) as Array<{ id: string; beginn: string; sekunden: number; scroll_max: number; abschnitte: string[]; seiten: string[]; mit_einwilligung: boolean; automatisch: boolean }>) {
+    if (w.automatisch) {
+      verlauf.push({ id: `web-${w.id}`, art: 'auto', ergebnis: 'Website automatisch aufgerufen', notiz: 'Mail-Scanner hat den Link geprüft – kein echter Besuch', erstellt_von_name: null, created_at: w.beginn })
+      continue
+    }
     const teile = w.mit_einwilligung
       ? [
           w.sekunden ? `${w.sekunden >= 120 ? `${Math.round(w.sekunden / 60)} Min.` : `${w.sekunden} Sek.`} auf der Seite` : 'nur kurz',

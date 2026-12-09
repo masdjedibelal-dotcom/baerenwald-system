@@ -15,7 +15,7 @@ export default async function AkquisePage() {
   if (!r.ok) notFound()
   return (
     <div>
-      <div className="dh-title" style={{ marginBottom: 12 }}>
+      <div className="dh-title akq-seitentitel" style={{ marginBottom: 12 }}>
         Akquise
       </div>
       <AkquiseListeClient start={r.zeilen} />

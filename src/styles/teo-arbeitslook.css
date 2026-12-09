@@ -497,13 +497,13 @@
 .akq-zelle-kontakt span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .akq-leer { color: var(--text-3); font-style: italic; }
 .akq-schritte { display: flex; gap: 4px; flex-wrap: nowrap; }
-.akq-schritte .btn.akq-schritt { height: 28px; min-height: 28px; padding: 0 8px; gap: 4px; font-size: var(--fs-meta, 12.5px); font-weight: 500; color: var(--text-3); border: 1px dashed var(--border); background: transparent; }
-.akq-schritte .btn.akq-schritt:hover { color: var(--text); border-style: solid; }
+.akq-schritte .btn.akq-schritt { height: 28px; min-height: 28px; padding: 0 8px; gap: 4px; font-size: var(--fs-meta, 12.5px); font-weight: 500; color: var(--text-3); border: 1px solid var(--teo-linie, var(--border)); border-radius: var(--r-sm, 8px); background: transparent; box-shadow: none; }
+.akq-schritte .btn.akq-schritt:hover { color: var(--text); background: var(--bg-soft, #f3f5f8); }
 .akq-schritte .btn.akq-schritt.erledigt { color: var(--ok, #1e7d4f); border: 1px solid color-mix(in srgb, var(--ok, #1e7d4f) 35%, transparent); background: color-mix(in srgb, var(--ok, #1e7d4f) 8%, transparent); }
 .akq-schritte .btn.akq-schritt.erledigt .mock-icon { color: inherit; }
 .akq-schritte .btn.akq-schritt .akq-mailstatus { font-weight: 600; margin-left: 2px; }
 .akq-schritte .btn.akq-schritt.erledigt.problem { color: var(--danger, #b42318); border-color: color-mix(in srgb, var(--danger, #b42318) 35%, transparent); background: color-mix(in srgb, var(--danger, #b42318) 8%, transparent); }
-.akq-stand { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: var(--r-pill); font-size: var(--fs-meta, 12.5px); font-weight: 500; white-space: nowrap; background: var(--bg-soft, #f3f5f8); color: var(--text-2); border: 0.5px solid var(--border); }
+.akq-stand { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: var(--r-xs, 6px); font-size: var(--fs-meta, 12.5px); font-weight: 600; white-space: nowrap; background: var(--bg-soft, #f3f5f8); color: var(--text-2); border: 0.5px solid var(--border); }
 .akq-stand--angeschrieben { background: #eef3fb; color: #2b4f86; border-color: #d3dff2; }
 .akq-stand--im_gespraech { background: #fdf6e7; color: #8a5a00; border-color: #f2e2bb; }
 .akq-stand--termin { background: #f1ecfb; color: #5b3d99; border-color: #ddd2f3; }
@@ -559,8 +559,69 @@
 .akq-interesse--mehrfach, .akq-interesse--website, .akq-interesse--intensiv { background: color-mix(in srgb, var(--warn, #b45309) 14%, transparent); color: var(--warn, #b45309); }
 .akq-schritte .btn.akq-schritt.heiss .akq-mailstatus { color: var(--warn, #b45309); font-weight: 600; }
 @media (max-width: 640px) {
-  .akq-filterleiste { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 -16px; padding: 0 16px; }
-  .akq-filterleiste .chip { flex: none; }
   .akq-fzeile { grid-template-columns: 1fr; gap: 6px; }
   .akq-fcheck { min-height: 44px; }
+}
+
+/* ── Akquise am Handy: wie die übrigen Listen (eine Karte mit Trennlinien, nichts ragt heraus) ── */
+@media (max-width: 767px) {
+  .akq-seitentitel { display: none; }
+  .akq-filterleiste { flex-wrap: wrap; overflow: visible; }
+  .akq-filterleiste .chip { height: 34px; min-height: 34px; padding: 0 12px; border-radius: var(--r-sm); box-shadow: none; }
+  .akq-karten { gap: 0; background: var(--card, #fff); border: 1px solid var(--teo-linie, var(--border)); border-radius: var(--r-card, 12px); overflow: hidden; }
+  .akq-karten.leer { border: 0; background: transparent; }
+  .akq-karte { border: 0; border-bottom: 1px solid var(--teo-linie, var(--border)); border-radius: 0; padding: 12px 16px; gap: 8px; }
+  .akq-karte:last-child { border-bottom: 0; }
+  .akq-karte-name strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .akq-karte .akq-schritte { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2.2fr) minmax(0, 1fr); gap: 6px; }
+  .akq-karte .akq-schritte .btn.akq-schritt { min-width: 0; height: 32px; min-height: 32px; padding: 0 6px; overflow: hidden; white-space: nowrap; }
+  .akq-karte .akq-schritte .btn.akq-schritt .akq-mailstatus { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .akq-detail .chiprow { flex-wrap: wrap; overflow: visible; }
+  .akq-verlauf-text { font-size: var(--fs-meta, 12.5px); }
+}
+
+/* ── Akquise-Detailkarte: Lage, drei Schritt-Kacheln, Eigenschaften, Zeitleiste ── */
+.akq-detail { gap: 20px; }
+.akq-lage { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
+.akq-lage .akq-interesse { padding: 2px 8px; border-radius: var(--r-xs, 6px); }
+.akq-lage-meta { font-size: var(--fs-meta, 12.5px); color: var(--text-3); }
+.akq-kacheln { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.akq-kachel {
+  display: grid; gap: 2px; align-content: start; text-align: left; min-width: 0;
+  padding: 10px 12px; border: 1px solid var(--teo-linie, var(--border)); border-radius: var(--r-card, 12px);
+  background: var(--card, #fff); color: var(--text); cursor: pointer; font: inherit;
+}
+.akq-kachel:hover { background: var(--bg-soft, #f3f5f8); }
+.akq-kachel-kopf { display: inline-flex; align-items: center; gap: 6px; font-size: var(--fs-meta, 12.5px); font-weight: 600; color: var(--text-3); }
+.akq-kachel-wert { font-size: 15px; font-weight: 600; color: var(--text); font-variant-numeric: tabular-nums; }
+.akq-kachel-unter { font-size: var(--fs-meta, 12.5px); color: var(--text-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.akq-kachel.erledigt { border-color: color-mix(in srgb, var(--ok, #1e7d4f) 35%, transparent); background: color-mix(in srgb, var(--ok, #1e7d4f) 6%, var(--card, #fff)); }
+.akq-kachel.erledigt .akq-kachel-kopf { color: var(--ok, #1e7d4f); }
+.akq-kachel.heiss .akq-kachel-unter { color: var(--warn, #b45309); font-weight: 600; }
+.akq-kachel.problem { border-color: color-mix(in srgb, var(--danger, #b42318) 35%, transparent); background: color-mix(in srgb, var(--danger, #b42318) 6%, var(--card, #fff)); }
+.akq-kachel.problem :is(.akq-kachel-kopf, .akq-kachel-unter) { color: var(--danger, #b42318); }
+.akq-stand-wahl { flex-wrap: wrap; overflow: visible; }
+.akq-detail .props .akq-social { display: inline-flex; flex-wrap: wrap; gap: 4px 12px; padding: 0; font-size: inherit; }
+.akq-detail .form-mehr { padding-top: 4px; }
+
+.akq-zeitleiste { list-style: none; margin: 0; padding: 0; position: relative; }
+.akq-zeitleiste::before { content: ""; position: absolute; left: 4px; top: 8px; bottom: 8px; width: 1px; background: var(--teo-linie, var(--border)); }
+.akq-zl { position: relative; display: grid; grid-template-columns: 9px minmax(0, 1fr); gap: 12px; padding: 6px 0; }
+.akq-zl-punkt { width: 9px; height: 9px; margin-top: 5px; border-radius: 50%; background: var(--card, #fff); border: 2px solid var(--text-3); position: relative; }
+.akq-zl-kopf { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; font-size: var(--fs-text); }
+.akq-zl-kopf strong { font-weight: 600; color: var(--text); min-width: 0; }
+.akq-zl-ergebnis { font-weight: 500; color: var(--text-2); }
+.akq-zl-kopf time { flex: none; font-size: var(--fs-meta, 12.5px); color: var(--text-3); font-variant-numeric: tabular-nums; }
+.akq-zl-text { font-size: var(--fs-meta, 12.5px); color: var(--text-2); white-space: pre-wrap; margin-top: 2px; overflow-wrap: anywhere; }
+.akq-zl--gelesen .akq-zl-punkt, .akq-zl--klick .akq-zl-punkt { border-color: var(--accent, #2563eb); background: var(--accent, #2563eb); }
+.akq-zl--website .akq-zl-punkt { border-color: var(--warn, #b45309); background: var(--warn, #b45309); }
+.akq-zl--mail .akq-zl-punkt, .akq-zl--brief .akq-zl-punkt, .akq-zl--anruf .akq-zl-punkt { border-color: var(--ok, #1e7d4f); background: var(--ok, #1e7d4f); }
+.akq-zl--auto { opacity: .55; }
+.akq-zl-auto { margin-top: 4px; padding: 6px 0; border: 0; background: none; font: inherit; font-size: var(--fs-meta, 12.5px); font-weight: 600; color: var(--text-2); cursor: pointer; }
+.akq-zl-auto:hover { color: var(--text); text-decoration: underline; }
+@media (max-width: 767px) {
+  .akq-kacheln { gap: 6px; }
+  .akq-kachel { padding: 8px 10px; }
+  .akq-kachel-wert { font-size: 14px; }
+  .akq-zl-kopf { flex-direction: column; gap: 0; }
 }

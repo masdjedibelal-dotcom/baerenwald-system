@@ -368,3 +368,45 @@ export const FILTER_GRUPPEN: Array<{ key: FilterGruppe; label: string; optionen:
 export function akquiseVorlageFuellen(text: string, z: Pick<AkquiseZeile, 'firma' | 'ansprechpartner'>): string {
   return text.replace(/\{firma\}/g, z.firma).replace(/\{ansprechpartner\}/g, z.ansprechpartner?.split(',')[0]?.trim() || '')
 }
+
+/** Mail-Stand aus dem Resend-Webhook – kurz für den Knopf, lang für den Tooltip. */
+export function mailProblem(z: AkquiseZeile): boolean {
+  return z.mail_status === 'unzustellbar' || z.mail_status === 'spam'
+}
+
+const INTERESSE_KURZ: Record<string, string> = {
+  intensiv: 'intensiv gelesen',
+  website: 'Website',
+  mehrfach: 'mehrfach gelesen',
+  geoeffnet: 'gelesen',
+}
+
+export function mailStatusKurz(z: AkquiseZeile): string {
+  const i = interesse(z)
+  if (!mailProblem(z) && i && INTERESSE_KURZ[i]) return INTERESSE_KURZ[i]
+  switch (z.mail_status) {
+    case 'zugestellt':
+      return 'zugestellt'
+    case 'verzoegert':
+      return 'verzögert'
+    case 'geoeffnet':
+    case 'geklickt':
+      return 'nur automatisch'
+    case 'unzustellbar':
+      return 'unzustellbar'
+    case 'spam':
+      return 'Spam'
+    default:
+      return ''
+  }
+}
+
+export function mailStatusTitel(z: AkquiseZeile): string {
+  const teile = [`Mail verschickt am ${new Date(z.mail_am ?? '').toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' })}`]
+  if (z.mail_status === 'unzustellbar') teile.push('nicht zugestellt (Bounce)')
+  else if (z.mail_status === 'spam') teile.push('vom Empfänger als Spam markiert')
+  else if (z.mail_status && z.mail_status !== 'gesendet') teile.push('zugestellt')
+  const d = interesseDetails(z)
+  if (d) teile.push(d)
+  return teile.join(' · ')
+}

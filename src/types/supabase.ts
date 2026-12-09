@@ -326,6 +326,7 @@ export type Database = {
           sekunden: number
           scroll_max: number
           abschnitte: string[]
+          automatisch: boolean
           seiten: string[]
           mit_einwilligung: boolean
         }
@@ -337,6 +338,7 @@ export type Database = {
           sekunden?: number
           scroll_max?: number
           abschnitte?: string[]
+          automatisch?: boolean
           seiten?: string[]
           mit_einwilligung?: boolean
         }
@@ -348,6 +350,7 @@ export type Database = {
           sekunden?: number
           scroll_max?: number
           abschnitte?: string[]
+          automatisch?: boolean
           seiten?: string[]
           mit_einwilligung?: boolean
         }

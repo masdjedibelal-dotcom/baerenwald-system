@@ -95,13 +95,15 @@ export async function ladeMetaAdsSnapshot(zeitraum: AdsZeitraum): Promise<AdsSna
     return j
   }
 
+  // Im Konto liegen auch ältere, fremde Kampagnen – nur TEO-Kampagnen zählen (Name enthält „TEO“)
+  const nurTeo = `filtering=${encodeURIComponent(JSON.stringify([{ field: 'campaign.name', operator: 'CONTAIN', value: process.env.META_ADS_KAMPAGNE?.trim() || 'TEO' }]))}`
   try {
     const p = preset(zeitraum)
     const [info, ins, ads] = await Promise.all([
       get(`act_${konto}?fields=name,currency`),
-      get(`act_${konto}/insights?fields=${FELDER}&date_preset=${p}`),
+      get(`act_${konto}/insights?fields=${FELDER}&date_preset=${p}&${nurTeo}`),
       get(
-        `act_${konto}/ads?limit=50&fields=name,effective_status,campaign{name},creative{thumbnail_url,image_url},insights.date_preset(${p}){${FELDER}}`
+        `act_${konto}/ads?limit=50&${nurTeo}&fields=name,effective_status,campaign{name},creative{thumbnail_url,image_url},insights.date_preset(${p}){${FELDER}}`
       ),
     ])
     const anzeigen: AdsAnzeige[] = ((ads.data as Array<Record<string, unknown>> | undefined) ?? [])
@@ -121,7 +123,7 @@ export async function ladeMetaAdsSnapshot(zeitraum: AdsZeitraum): Promise<AdsSna
       .sort((a, b) => (b.werte?.ausgaben ?? 0) - (a.werte?.ausgaben ?? 0))
     const aufteilung = async (titel: string, breakdowns: string, label: (r: Record<string, string>) => string, max = 12): Promise<AdsAufschluesselung> => {
       try {
-        const r = await get(`act_${konto}/insights?fields=spend,reach,impressions,inline_link_clicks&date_preset=${p}&breakdowns=${breakdowns}&limit=200`)
+        const r = await get(`act_${konto}/insights?fields=spend,reach,impressions,inline_link_clicks&date_preset=${p}&breakdowns=${breakdowns}&limit=200&${nurTeo}`)
         const zeilen = ((r.data as Array<Record<string, string>> | undefined) ?? [])
           .map((x) => ({
             label: label(x),

@@ -28,6 +28,9 @@ import {
   type AkquiseFilter,
   type AkquiseZeile,
   type FilterGruppe,
+  mailProblem,
+  mailStatusKurz,
+  mailStatusTitel,
 } from '@/lib/akquise/model'
 import { AkquiseDetailSheet } from '@/components/akquise/AkquiseDetailSheet'
 import { AkquiseFilterBlatt, einzelWert, mitEinzelWert } from '@/components/akquise/AkquiseFilterBlatt'
@@ -43,48 +46,6 @@ type SortCol = 'firma' | 'ort' | 'stand' | 'wiedervorlage'
 
 function kurzDatum(iso: string | null): string {
   return iso ? formatDatum(iso).replace(/\.\d{4}$/, '.') : ''
-}
-
-/** Mail-Stand aus dem Resend-Webhook – kurz für den Knopf, lang für den Tooltip. */
-function mailProblem(z: AkquiseZeile): boolean {
-  return z.mail_status === 'unzustellbar' || z.mail_status === 'spam'
-}
-
-const INTERESSE_KURZ: Record<string, string> = {
-  intensiv: 'intensiv gelesen',
-  website: 'Website',
-  mehrfach: 'mehrfach gelesen',
-  geoeffnet: 'gelesen',
-}
-
-function mailStatusKurz(z: AkquiseZeile): string {
-  const i = interesse(z)
-  if (!mailProblem(z) && i && INTERESSE_KURZ[i]) return INTERESSE_KURZ[i]
-  switch (z.mail_status) {
-    case 'zugestellt':
-      return 'zugestellt'
-    case 'verzoegert':
-      return 'verzögert'
-    case 'geoeffnet':
-    case 'geklickt':
-      return 'nur automatisch'
-    case 'unzustellbar':
-      return 'unzustellbar'
-    case 'spam':
-      return 'Spam'
-    default:
-      return ''
-  }
-}
-
-function mailStatusTitel(z: AkquiseZeile): string {
-  const teile = [`Mail verschickt am ${kurzDatum(z.mail_am ?? '')}`]
-  if (z.mail_status === 'unzustellbar') teile.push('nicht zugestellt (Bounce)')
-  else if (z.mail_status === 'spam') teile.push('vom Empfänger als Spam markiert')
-  else if (z.mail_status && z.mail_status !== 'gesendet') teile.push('zugestellt')
-  const d = interesseDetails(z)
-  if (d) teile.push(d)
-  return teile.join(' · ')
 }
 
 export function AkquiseListeClient({ start }: { start: AkquiseZeile[] }) {
@@ -366,7 +327,8 @@ export function AkquiseListeClient({ start }: { start: AkquiseZeile[] }) {
       ) : null}
 
       {isMobile ? (
-        <div className="akq-karten">
+        <>
+        <div className={cn('akq-karten', anzeige.length === 0 && 'leer')}>
           {anzeige.length === 0 ? (
             <MockEmpty icon="building" title="Keine Treffer" hint="Filter anpassen oder zurücksetzen" />
           ) : (
@@ -396,8 +358,11 @@ export function AkquiseListeClient({ start }: { start: AkquiseZeile[] }) {
               </div>
             ))
           )}
-          <ListInfiniteSentinel hasMore={hasMore} onLoadMore={loadMore} shown={visibleCount} total={total} unit="Verwaltungen" />
         </div>
+        {anzeige.length > 0 ? (
+          <ListInfiniteSentinel hasMore={hasMore} onLoadMore={loadMore} shown={visibleCount} total={total} unit="Verwaltungen" />
+        ) : null}
+        </>
       ) : (
         <>
           <div className="listcard listcard--cols vg-selectmode akq-tabelle">
