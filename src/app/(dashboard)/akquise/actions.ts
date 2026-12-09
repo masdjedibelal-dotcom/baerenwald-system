@@ -422,18 +422,6 @@ export async function sendeAkquiseMail(
     emailLogId,
   })
   if (!r.success) return { ok: false, message: r.error ?? 'Versand fehlgeschlagen.' }
-  // Kopie ans eigene Postfach als eigene Mail (nicht Bcc): eigene Resend-ID, Öffnen/Klicken der Kopie zählt nicht bei der Verwaltung
-  try {
-    const kopf = `<div style="font-family:Arial,sans-serif;font-size:13px;color:#374151;background:#f3f5f8;border-radius:8px;padding:10px 12px;margin:0 0 16px;">Kopie der Akquise-Mail an <strong>${escHtml(z.firma)}</strong> (${escHtml(an)}). Öffnen/Klicken dieser Kopie zählt nicht im CRM.</div>`
-    await sendMail({
-      typ: 'intern_hinweis',
-      an: MARKE.infoEmail,
-      betreff: `Kopie: ${input.betreff.trim()} – ${z.firma}`,
-      html: (await akquiseMailHtml(z, input.bodyHtml)).replace(/(<body[^>]*>)/i, `$1${kopf}`),
-    })
-  } catch (e) {
-    console.warn('[akquise] Kopie ans Postfach:', e)
-  }
   const patch: Record<string, unknown> = {
     mail_am: heute(),
     mail_email_log_id: r.emailLogId ?? emailLogId,

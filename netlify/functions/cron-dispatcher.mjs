@@ -7,6 +7,8 @@ const JOBS = [
   { id: 'angebot-nachfass', path: '/api/cron/angebot-nachfass', hour: 9, minute: 0, dom: null, dow: null, mailRisk: true },
   /** Servus TEO: fällige Pläne an TEO (Route prüft Marke; BW überspringt) */
   { id: 'teo-plaene', path: '/api/cron/teo-plaene', hour: 5, minute: 0, dom: null, dow: null, mailRisk: true },
+  /** Servus TEO: Akquise-Lese-Daten nach 12 Monaten löschen (Datenschutzerklärung) */
+  { id: 'akquise-loeschen', path: '/api/cron/akquise-loeschen', hour: 3, minute: 0, dom: null, dow: null, mailRisk: false },
 ]
 
 function isStagingCronHost() {

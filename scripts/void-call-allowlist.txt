@@ -195,3 +195,4 @@ alsKunde
 notizSpeichern
 briefUmschalten
 bulkBrief
+ladeWebsiteDetails

@@ -452,6 +452,25 @@
 .social-link:hover { background: var(--bg-2, #f3f5f8); color: var(--text); }
 .social-werte { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .social-leer { padding: 24px 12px; text-align: center; color: var(--text-3); font-size: var(--fs-meta, 12.5px); }
+.ads-tab { display: grid; gap: 12px; }
+.ads-kopf { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.ads-konto { font-size: var(--fs-meta, 12.5px); color: var(--text-3); }
+.ads-werte { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.ads-bild { flex: none; width: 44px; height: 44px; border-radius: var(--r-sm, 8px); border: 1px solid var(--border); background: var(--bg-2, #f3f5f8); overflow: hidden; }
+.ads-bild img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.ads-ergebnis { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.ads-hinweis { margin: 0; font-size: var(--fs-meta, 12.5px); color: var(--text-3); }
+.ads-teile { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.ads-teil { border: 1px solid var(--border); border-radius: var(--r-card, 12px); padding: 12px; min-width: 0; }
+.ads-teil-kopf { display: flex; justify-content: space-between; gap: 8px; margin-bottom: 8px; font-size: var(--fs-meta, 12.5px); color: var(--text-3); }
+.ads-teil-kopf strong { color: var(--text); font-weight: 600; }
+.ads-teil ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.ads-teil li { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(40px, 1fr) auto; align-items: center; gap: 8px; font-size: var(--fs-meta, 12.5px); }
+.ads-teil-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text); }
+.ads-balken { height: 6px; border-radius: var(--r-sm, 8px); background: var(--bg-2, #f3f5f8); overflow: hidden; }
+.ads-balken span { display: block; height: 100%; background: var(--teo-navy, #0b1f3a); }
+.ads-teil-zahl { color: var(--text-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
+@media (max-width: 640px) { .ads-werte, .ads-ergebnis { grid-template-columns: repeat(2, minmax(0, 1fr)); } .ads-teile { grid-template-columns: 1fr; } }
 .social-hinweis { margin: 0 0 12px; font-size: var(--fs-meta, 12.5px); color: var(--text-3); line-height: 1.5; }
 @media (max-width: 640px) {
   .social-werte .mkt-kpi { padding: 10px; min-width: 0; }

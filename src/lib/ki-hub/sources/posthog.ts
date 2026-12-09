@@ -245,3 +245,163 @@ LIMIT 40
         : undefined,
   }
 }
+
+/**
+ * Ergebnis der Meta-Anzeigen auf der Website (nur Besucher mit Statistik-Einwilligung):
+ * je utm_content (= Anzeige) Besucher, gestartete und abgeschickte Anfragen.
+ */
+export async function fetchPostHogMetaErgebnisse(
+  vonYmd: string
+): Promise<{ ok: true; zeilen: Array<{ anzeige: string; besucher: number; gestartet: number; anfragen: number }> } | { ok: false; error: string }> {
+  const cfg = posthogConfig()
+  if (!cfg.ok) return { ok: false, error: cfg.error }
+  const von = hogqlDateLiteral(vonYmd)
+  const zeit = `timestamp >= toDateTime(${von})`
+  const r = await posthogQuery(cfg, {
+    query: {
+      kind: 'HogQLQuery',
+      query: `
+SELECT m.ad AS ad, e.event AS ev, count(DISTINCT e.distinct_id) AS n
+FROM events e
+INNER JOIN (
+  SELECT distinct_id, any(toString(properties.utm_content)) AS ad
+  FROM events
+  WHERE event = '$pageview' AND toString(properties.utm_source) = 'meta' AND ${zeit}
+  GROUP BY distinct_id
+) AS m ON e.distinct_id = m.distinct_id
+WHERE e.event IN ('$pageview', '${FUNNEL_EVENTS.start}', '${FUNNEL_EVENTS.lead}') AND e.${zeit}
+GROUP BY ad, ev
+LIMIT 200
+`.trim(),
+    },
+    name: 'crm-meta-ergebnisse',
+  })
+  if (!r.ok) return { ok: false, error: r.error }
+  const map = new Map<string, { anzeige: string; besucher: number; gestartet: number; anfragen: number }>()
+  for (const row of parseHogqlRows(r.json)) {
+    const ad = String(row[0] || 'ohne Kennung')
+    const z = map.get(ad) ?? { anzeige: ad, besucher: 0, gestartet: 0, anfragen: 0 }
+    const n = Number(row[2]) || 0
+    if (row[1] === '$pageview') z.besucher = n
+    else if (row[1] === FUNNEL_EVENTS.start) z.gestartet = n
+    else if (row[1] === FUNNEL_EVENTS.lead) z.anfragen = n
+    map.set(ad, z)
+  }
+  return { ok: true, zeilen: [...map.values()].sort((a, b) => b.besucher - a.besucher) }
+}
+
+export type WebsiteTeil = { label: string; besucher: number; extra?: string }
+export type WebsiteSeite = { pfad: string; aufrufe: number; scroll: number | null; sekunden: number | null }
+export type WebsiteDetails = {
+  besucher: number
+  aufrufe: number
+  scroll: number | null
+  sekunden: number | null
+  anfragenGestartet: number
+  anfragen: number
+  quellen: Array<WebsiteTeil & { gestartet: number; anfragen: number }>
+  orte: WebsiteTeil[]
+  geraete: WebsiteTeil[]
+  seiten: WebsiteSeite[]
+  abschnitte: WebsiteTeil[]
+}
+
+/**
+ * Website allgemein (alle Besucher mit Statistik-Einwilligung): Herkunft, Orte, Geräte,
+ * Seiten mit Scrolltiefe/Lesezeit (Median aus $pageleave), gelesene Abschnitte.
+ */
+export async function fetchPostHogWebsiteDetails(tage: number): Promise<{ ok: true; daten: WebsiteDetails } | { ok: false; error: string }> {
+  const cfg = posthogConfig()
+  if (!cfg.ok) return { ok: false, error: cfg.error }
+  const hosts = WEBSITE_HOSTS.map((h) => `'${h.replace(/'/g, '')}'`).join(', ')
+  // Nur öffentliche Website – Portal, Arbeitsplatz und Partnerbereich sind Kunden-/Partner-Nutzung
+  const intern = (feld: string) =>
+    `(toString(properties.${feld}) LIKE '/portal%' OR toString(properties.${feld}) LIKE '/arbeitsplatz%' OR toString(properties.${feld}) LIKE '/partner%' OR toString(properties.${feld}) LIKE '/mein%' OR toString(properties.${feld}) LIKE '/melden%')`
+  const basis = `properties.$host IN (${hosts}) AND timestamp > now() - INTERVAL ${Math.max(1, Math.min(365, Math.round(tage)))} DAY
+    AND NOT (event = '$pageview' AND ${intern('$pathname')}) AND NOT (event = '$pageleave' AND ${intern('$prev_pageview_pathname')})`
+  const utm = `ifNull(toString(properties.utm_source), '')`
+  const kanal = `multiIf(
+    ${utm} = 'meta', 'Meta-Anzeigen',
+    ${utm} = 'akquise', 'Akquise-Mail',
+    ${utm} = 'brief', 'Brief (QR-Code)',
+    ${utm} NOT IN ('', 'null', 'None'), concat('Kampagne: ', ${utm}),
+    toString(properties.$referring_domain) ILIKE '%google%', 'Google',
+    toString(properties.$referring_domain) ILIKE '%bing%' OR toString(properties.$referring_domain) ILIKE '%duckduckgo%' OR toString(properties.$referring_domain) ILIKE '%ecosia%', 'Andere Suchmaschine',
+    toString(properties.$referring_domain) ILIKE '%instagram%' OR toString(properties.$referring_domain) ILIKE '%facebook%', 'Instagram/Facebook',
+    toString(properties.$referring_domain) ILIKE '%linkedin%', 'LinkedIn',
+    toString(properties.$referring_domain) ILIKE '%servus-teo.de%', 'Eigene Seiten / CRM (intern)',
+    toString(properties.$referring_domain) IN ('', '$direct') OR properties.$referring_domain IS NULL, 'Direkt (Adresse/Lesezeichen)',
+    'Andere Website'
+  )`
+  const q = (name: string, query: string) => posthogQuery(cfg, { query: { kind: 'HogQLQuery', query }, name })
+  const [gesamt, quellen, orte, geraete, seiten, abschnitte] = await Promise.all([
+    q(
+      'crm-web-gesamt',
+      `SELECT count(DISTINCT if(event = '$pageview', distinct_id, NULL)), countIf(event = '$pageview'),
+        quantileIf(0.5)(toFloat(properties.$prev_pageview_max_scroll_percentage), event = '$pageleave'),
+        quantileIf(0.5)(toFloat(properties.$prev_pageview_duration), event = '$pageleave'),
+        count(DISTINCT if(event = '${FUNNEL_EVENTS.start}', distinct_id, NULL)),
+        count(DISTINCT if(event = '${FUNNEL_EVENTS.lead}', distinct_id, NULL))
+       FROM events WHERE ${basis}`
+    ),
+    q(
+      'crm-web-quellen',
+      `SELECT k, count(), countIf(s), countIf(l) FROM (
+         SELECT distinct_id, argMinIf(${kanal}, timestamp, event = '$pageview') AS k,
+           max(event = '${FUNNEL_EVENTS.start}') AS s, max(event = '${FUNNEL_EVENTS.lead}') AS l
+         FROM events WHERE ${basis} AND event IN ('$pageview', '${FUNNEL_EVENTS.start}', '${FUNNEL_EVENTS.lead}')
+         GROUP BY distinct_id
+       ) WHERE k != '' GROUP BY k ORDER BY count() DESC LIMIT 12`
+    ),
+    q(
+      'crm-web-orte',
+      `SELECT coalesce(toString(properties.$geoip_city_name), 'Unbekannt'), count(DISTINCT distinct_id) FROM events WHERE event = '$pageview' AND ${basis} GROUP BY 1 ORDER BY 2 DESC LIMIT 10`
+    ),
+    q(
+      'crm-web-geraete',
+      `SELECT coalesce(toString(properties.$device_type), 'Unbekannt'), count(DISTINCT distinct_id) FROM events WHERE event = '$pageview' AND ${basis} GROUP BY 1 ORDER BY 2 DESC LIMIT 5`
+    ),
+    q(
+      'crm-web-seiten',
+      `SELECT p, sum(a), max(sc), max(du) FROM (
+         SELECT toString(properties.$pathname) AS p, count() AS a, NULL AS sc, NULL AS du FROM events WHERE event = '$pageview' AND ${basis} GROUP BY p
+         UNION ALL
+         SELECT toString(properties.$prev_pageview_pathname) AS p, 0 AS a,
+           quantile(0.5)(toFloat(properties.$prev_pageview_max_scroll_percentage)) AS sc,
+           quantile(0.5)(toFloat(properties.$prev_pageview_duration)) AS du
+         FROM events WHERE event = '$pageleave' AND ${basis} GROUP BY p
+       ) GROUP BY p ORDER BY sum(a) DESC LIMIT 12`
+    ),
+    q(
+      'crm-web-abschnitte',
+      `SELECT toString(properties.abschnitt), count(DISTINCT distinct_id) FROM events WHERE event = 'teo_abschnitt_gesehen' AND ${basis} GROUP BY 1 ORDER BY 2 DESC LIMIT 12`
+    ),
+  ])
+  if (!gesamt.ok) return { ok: false, error: gesamt.error }
+  const zeilen = (r: Awaited<ReturnType<typeof q>>) => (r.ok ? parseHogqlRows(r.json) : [])
+  const num = (v: unknown) => (v == null || !Number.isFinite(Number(v)) ? null : Number(v))
+  const pct = (v: unknown) => {
+    const n = num(v)
+    return n == null ? null : Math.round(n <= 1 ? n * 100 : n)
+  }
+  const g = zeilen(gesamt)[0] ?? []
+  const teil = (r: Awaited<ReturnType<typeof q>>) => zeilen(r).map((x) => ({ label: String(x[0] ?? 'Unbekannt'), besucher: Number(x[1]) || 0 }))
+  return {
+    ok: true,
+    daten: {
+      besucher: Number(g[0]) || 0,
+      aufrufe: Number(g[1]) || 0,
+      scroll: pct(g[2]),
+      sekunden: num(g[3]) == null ? null : Math.round(num(g[3])!),
+      anfragenGestartet: Number(g[4]) || 0,
+      anfragen: Number(g[5]) || 0,
+      quellen: zeilen(quellen).map((x) => ({ label: String(x[0]), besucher: Number(x[1]) || 0, gestartet: Number(x[2]) || 0, anfragen: Number(x[3]) || 0 })),
+      orte: teil(orte).map((o) => ({ ...o, label: o.label === 'Munich' ? 'München' : o.label })),
+      geraete: teil(geraete).map((o) => ({ ...o, label: ({ Desktop: 'Computer', Mobile: 'Handy', Tablet: 'Tablet' } as Record<string, string>)[o.label] ?? o.label })),
+      seiten: zeilen(seiten)
+        .filter((x) => x[0] && x[0] !== 'null')
+        .map((x) => ({ pfad: String(x[0]), aufrufe: Number(x[1]) || 0, scroll: pct(x[2]), sekunden: num(x[3]) == null ? null : Math.round(num(x[3])!) })),
+      abschnitte: teil(abschnitte),
+    },
+  }
+}

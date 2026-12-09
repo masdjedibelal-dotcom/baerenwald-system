@@ -10,6 +10,8 @@ import { useIsMobile } from '@/hooks/useIsMobile'
 import { istTeo } from '@/lib/marke'
 import { formatNumber } from '@/lib/format/geld-datum'
 import { SocialProfileTab } from '@/components/dashboard/SocialProfileTab'
+import { AdsTab } from '@/components/dashboard/AdsTab'
+import { WebsiteTab } from '@/components/dashboard/WebsiteTab'
 import { MARKE } from '@/lib/marke'
 
 const SUCHBEGRIFFE_PRO_SEITE = 10
@@ -59,7 +61,7 @@ function CompactKpi({
 
 export function DashboardMarketingCard({ data }: { data: DashboardMarketingSnapshot }) {
   const isMobile = useIsMobile()
-  const [tab, setTab] = useState<'marketing' | 'sichtbarkeit' | 'social'>('marketing')
+  const [tab, setTab] = useState<'marketing' | 'sichtbarkeit' | 'social' | 'ads' | 'website'>('marketing')
   const [errorDetail, setErrorDetail] = useState<string | null>(null)
   const [funnelOpen, setFunnelOpen] = useState(false)
   /** Meistgesucht: Sortierung (Klicks/Impressionen, absteigend/aufsteigend) und Seite */
@@ -160,11 +162,25 @@ export function DashboardMarketingCard({ data }: { data: DashboardMarketingSnaps
               Social Media
             </MockBtn>
           ) : null}
+          {istTeo ? (
+            <MockBtn className={tab === 'website' ? 'on' : undefined} type="button" onClick={() => setTab('website')}>
+              Website
+            </MockBtn>
+          ) : null}
+          {istTeo ? (
+            <MockBtn className={tab === 'ads' ? 'on' : undefined} type="button" onClick={() => setTab('ads')}>
+              Ads
+            </MockBtn>
+          ) : null}
         </div>
       }
       bodyClassName="pt-1"
     >
-        {tab === 'social' ? (
+        {tab === 'website' ? (
+          <WebsiteTab />
+        ) : tab === 'ads' ? (
+          <AdsTab />
+        ) : tab === 'social' ? (
           <SocialProfileTab />
         ) : tab === 'marketing' ? (
           <>
