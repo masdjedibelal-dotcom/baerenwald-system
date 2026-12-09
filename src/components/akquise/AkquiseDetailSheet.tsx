@@ -26,6 +26,9 @@ import {
   WELLE_LABEL,
   brancheKey,
   gebietAusPlz,
+  INTERESSE_LABEL,
+  interesse,
+  interesseDetails,
   type AkquiseAktivitaet,
   type AkquiseZeile,
 } from '@/lib/akquise/model'
@@ -36,6 +39,11 @@ const ART_LABEL: Record<AkquiseAktivitaet['art'], string> = {
   anruf: 'Anruf',
   notiz: 'Notiz',
   stand: 'Stand',
+  zugestellt: 'Mail zugestellt',
+  gelesen: 'Mail geöffnet',
+  auto: 'Automatisch',
+  klick: 'Link geklickt',
+  website: 'Website besucht',
 }
 
 function ohneProtokoll(url: string): string {
@@ -248,6 +256,16 @@ export function AkquiseDetailSheet({
             <MockTextarea rows={3} value={notiz} onChange={(e) => setNotiz(e.target.value)} onBlur={() => void notizSpeichern()} placeholder="Wird beim Verlassen des Felds gespeichert" />
           </section>
 
+          {interesse(z) ? (
+            <section className="akq-block">
+              <div className="form-section-h">Interesse</div>
+              <div className="akq-interesse-kopf">
+                <span className={`akq-interesse akq-interesse--${interesse(z)}`}>{INTERESSE_LABEL[interesse(z)!]}</span>
+              </div>
+              <p className="akq-hinweis">{interesseDetails(z) || 'Noch keine echte Öffnung.'}</p>
+            </section>
+          ) : null}
+
           <section className="akq-block">
             <div className="form-section-h">Verlauf</div>
             {verlauf == null ? (
@@ -257,7 +275,7 @@ export function AkquiseDetailSheet({
             ) : (
               <ul className="akq-verlauf">
                 {verlauf.map((a) => (
-                  <li key={a.id}>
+                  <li key={a.id} className={`akq-verlauf--${a.art}`}>
                     <div className="akq-verlauf-kopf">
                       <strong>{ART_LABEL[a.art] ?? a.art}</strong>
                       {a.ergebnis ? <span> · {a.ergebnis}</span> : null}

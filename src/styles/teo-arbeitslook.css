@@ -531,6 +531,14 @@
 .akq-verlauf-kopf { font-size: var(--fs-meta, 12.5px); color: var(--text-2); }
 .akq-verlauf-kopf strong { font-weight: 600; color: var(--text); }
 .akq-verlauf-text { font-size: var(--fs-text); color: var(--text-2); white-space: pre-wrap; margin-top: 2px; }
+.akq-verlauf li.akq-verlauf--auto { opacity: .55; }
+.akq-verlauf li.akq-verlauf--gelesen, .akq-verlauf li.akq-verlauf--klick { border-left-color: var(--accent, #2563eb); }
+.akq-verlauf li.akq-verlauf--website { border-left-color: var(--warn, #b45309); }
+.akq-interesse-kopf { margin-bottom: 4px; }
+.akq-interesse { display: inline-block; font-size: var(--fs-meta, 12.5px); font-weight: 600; padding: 2px 8px; border-radius: var(--r-sm); background: var(--surface-2, #f1f3f6); color: var(--text-2); }
+.akq-interesse--geoeffnet { background: color-mix(in srgb, var(--accent, #2563eb) 12%, transparent); color: var(--accent, #2563eb); }
+.akq-interesse--mehrfach, .akq-interesse--website, .akq-interesse--intensiv { background: color-mix(in srgb, var(--warn, #b45309) 14%, transparent); color: var(--warn, #b45309); }
+.akq-schritte .btn.akq-schritt.heiss .akq-mailstatus { color: var(--warn, #b45309); font-weight: 600; }
 @media (max-width: 640px) {
   .akq-filterleiste { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 -16px; padding: 0 16px; }
   .akq-filterleiste .chip { flex: none; }

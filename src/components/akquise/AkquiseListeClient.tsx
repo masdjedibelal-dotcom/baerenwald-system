@@ -16,11 +16,14 @@ import { setzeBrief } from '@/app/(dashboard)/akquise/actions'
 import {
   FILTER_GRUPPEN,
   GROESSE_LABEL,
+  INTERESSE_HEISS,
   LEERER_FILTER,
   STAND_LABEL,
   STAND_REIHE,
   TYP_LABEL,
   filterAnwenden,
+  interesse,
+  interesseDetails,
   passtGruppe,
   type AkquiseFilter,
   type AkquiseZeile,
@@ -33,7 +36,7 @@ import { AkquiseAnrufSheet, AkquiseMailSheet } from '@/components/akquise/Akquis
 const FILTER_SPEICHER = 'crm.akquise.filter.v2'
 const STANDARD_FILTER: AkquiseFilter = LEERER_FILTER
 /** Oben sichtbar (Dropdown); alles andere im Blatt „Filter“. */
-const SCHNELLFILTER: FilterGruppe[] = ['stand', 'wiedervorlage']
+const SCHNELLFILTER: FilterGruppe[] = ['stand', 'interesse', 'wiedervorlage']
 const SCHNELL_MEHRFACH = new Set<FilterGruppe>(['stand'])
 
 type SortCol = 'firma' | 'ort' | 'stand' | 'wiedervorlage'
@@ -47,16 +50,24 @@ function mailProblem(z: AkquiseZeile): boolean {
   return z.mail_status === 'unzustellbar' || z.mail_status === 'spam'
 }
 
+const INTERESSE_KURZ: Record<string, string> = {
+  intensiv: 'intensiv gelesen',
+  website: 'Website',
+  mehrfach: 'mehrfach gelesen',
+  geoeffnet: 'gelesen',
+}
+
 function mailStatusKurz(z: AkquiseZeile): string {
+  const i = interesse(z)
+  if (!mailProblem(z) && i && INTERESSE_KURZ[i]) return INTERESSE_KURZ[i]
   switch (z.mail_status) {
     case 'zugestellt':
       return 'zugestellt'
     case 'verzoegert':
       return 'verzögert'
     case 'geoeffnet':
-      return z.mail_oeffnungen > 1 ? `geöffnet ${z.mail_oeffnungen}×` : 'geöffnet'
     case 'geklickt':
-      return z.mail_klicks > 1 ? `geklickt ${z.mail_klicks}×` : 'geklickt'
+      return 'nur automatisch'
     case 'unzustellbar':
       return 'unzustellbar'
     case 'spam':
@@ -71,8 +82,8 @@ function mailStatusTitel(z: AkquiseZeile): string {
   if (z.mail_status === 'unzustellbar') teile.push('nicht zugestellt (Bounce)')
   else if (z.mail_status === 'spam') teile.push('vom Empfänger als Spam markiert')
   else if (z.mail_status && z.mail_status !== 'gesendet') teile.push('zugestellt')
-  if (z.mail_oeffnungen > 0) teile.push(`${z.mail_oeffnungen}× geöffnet`)
-  if (z.mail_klicks > 0) teile.push(`${z.mail_klicks}× auf einen Link geklickt`)
+  const d = interesseDetails(z)
+  if (d) teile.push(d)
   return teile.join(' · ')
 }
 
@@ -143,8 +154,9 @@ export function AkquiseListeClient({ start }: { start: AkquiseZeile[] }) {
     for (const z of gefiltert) {
       if (z.brief_am) brief++
       if (z.mail_am) mail++
-      if (z.mail_oeffnungen > 0 || z.mail_status === 'geoeffnet' || z.mail_status === 'geklickt') geoeffnet++
-      if (z.mail_klicks > 0 || z.mail_status === 'geklickt') geklickt++
+      const i = interesse(z)
+      if (i && i !== 'kalt') geoeffnet++
+      if (i && INTERESSE_HEISS.includes(i)) geklickt++
       if (z.mail_status === 'unzustellbar' || z.mail_status === 'spam') probleme++
       if (z.anrufe > 0) anruf++
       if (z.wiedervorlage && z.wiedervorlage <= heute) faellig++
@@ -266,7 +278,7 @@ export function AkquiseListeClient({ start }: { start: AkquiseZeile[] }) {
           type="button"
           sm
           kind="ghost"
-          className={cn('akq-schritt', z.mail_am && 'erledigt', mailProblem(z) && 'problem')}
+          className={cn('akq-schritt', z.mail_am && 'erledigt', mailProblem(z) && 'problem', (() => { const i = interesse(z); return i && INTERESSE_HEISS.includes(i) ? 'heiss' : null })())}
           title={z.mail_am ? mailStatusTitel(z) : z.email ? `Mail an ${z.email} schreiben` : 'Mail schreiben (Adresse fehlt noch)'}
           onClick={(e) => {
             e.stopPropagation()
@@ -329,7 +341,7 @@ export function AkquiseListeClient({ start }: { start: AkquiseZeile[] }) {
 
       <p className="akq-summe">
         <strong>{gefiltert.length}</strong> Verwaltungen · Brief {kennzahlen.brief} · Mail {kennzahlen.mail}
-        {kennzahlen.mail ? ` (geöffnet ${kennzahlen.geoeffnet} · geklickt ${kennzahlen.geklickt}${kennzahlen.probleme ? ` · unzustellbar/Spam ${kennzahlen.probleme}` : ''})` : ''} · angerufen {kennzahlen.anruf}
+        {kennzahlen.mail ? ` (gelesen ${kennzahlen.geoeffnet} · heiß ${kennzahlen.geklickt}${kennzahlen.probleme ? ` · unzustellbar/Spam ${kennzahlen.probleme}` : ''})` : ''} · angerufen {kennzahlen.anruf}
         {kennzahlen.faellig ? (
           <>
             {' · '}

@@ -95,12 +95,66 @@ export type Database = {
         }
         Relationships: []
       }
+      akquise_mail_ereignisse: {
+        Row: {
+          id: string
+          verwaltung_id: string
+          email_log_id: string | null
+          typ: string
+          zeit: string
+          sekunden_nach_zustellung: number | null
+          automatisch: boolean
+          geraet: string | null
+          netz: string | null
+          link: string | null
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          verwaltung_id: string
+          email_log_id?: string | null
+          typ: string
+          zeit: string
+          sekunden_nach_zustellung?: number | null
+          automatisch?: boolean
+          geraet?: string | null
+          netz?: string | null
+          link?: string | null
+          created_at?: string
+        }
+        Update: {
+          id?: string
+          verwaltung_id?: string
+          email_log_id?: string | null
+          typ?: string
+          zeit?: string
+          sekunden_nach_zustellung?: number | null
+          automatisch?: boolean
+          geraet?: string | null
+          netz?: string | null
+          link?: string | null
+          created_at?: string
+        }
+        Relationships: []
+      }
       akquise_verwaltungen: {
         Row: {
           mail_email_log_id: string | null
           mail_status: string | null
           mail_oeffnungen: number
           mail_klicks: number
+          web_token: string | null
+          mail_echte_oeffnungen: number
+          mail_auto_oeffnungen: number
+          mail_oeffnung_tage: number
+          mail_echte_klicks: number
+          mail_netze: number
+          web_besuche: number
+          web_sekunden: number
+          web_scroll_max: number
+          web_abschnitte: string[]
+          web_zuletzt: string | null
+          interesse_zuletzt: string | null
           anrufe: number
           anschrift: string | null
           ansprechpartner: string | null
@@ -148,6 +202,18 @@ export type Database = {
           mail_status?: string | null
           mail_oeffnungen?: number
           mail_klicks?: number
+          web_token?: string | null
+          mail_echte_oeffnungen?: number
+          mail_auto_oeffnungen?: number
+          mail_oeffnung_tage?: number
+          mail_echte_klicks?: number
+          mail_netze?: number
+          web_besuche?: number
+          web_sekunden?: number
+          web_scroll_max?: number
+          web_abschnitte?: string[]
+          web_zuletzt?: string | null
+          interesse_zuletzt?: string | null
           anrufe?: number
           anschrift?: string | null
           ansprechpartner?: string | null
@@ -195,6 +261,18 @@ export type Database = {
           mail_status?: string | null
           mail_oeffnungen?: number
           mail_klicks?: number
+          web_token?: string | null
+          mail_echte_oeffnungen?: number
+          mail_auto_oeffnungen?: number
+          mail_oeffnung_tage?: number
+          mail_echte_klicks?: number
+          mail_netze?: number
+          web_besuche?: number
+          web_sekunden?: number
+          web_scroll_max?: number
+          web_abschnitte?: string[]
+          web_zuletzt?: string | null
+          interesse_zuletzt?: string | null
           anrufe?: number
           anschrift?: string | null
           ansprechpartner?: string | null
@@ -236,6 +314,42 @@ export type Database = {
           welle?: string
           wiedervorlage?: string | null
           zuletzt_angerufen_am?: string | null
+        }
+        Relationships: []
+      }
+      akquise_web_besuche: {
+        Row: {
+          id: string
+          verwaltung_id: string
+          beginn: string
+          zuletzt: string
+          sekunden: number
+          scroll_max: number
+          abschnitte: string[]
+          seiten: string[]
+          mit_einwilligung: boolean
+        }
+        Insert: {
+          id?: string
+          verwaltung_id: string
+          beginn?: string
+          zuletzt?: string
+          sekunden?: number
+          scroll_max?: number
+          abschnitte?: string[]
+          seiten?: string[]
+          mit_einwilligung?: boolean
+        }
+        Update: {
+          id?: string
+          verwaltung_id?: string
+          beginn?: string
+          zuletzt?: string
+          sekunden?: number
+          scroll_max?: number
+          abschnitte?: string[]
+          seiten?: string[]
+          mit_einwilligung?: boolean
         }
         Relationships: []
       }

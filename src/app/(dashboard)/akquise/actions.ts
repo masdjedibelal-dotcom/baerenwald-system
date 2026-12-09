@@ -1,6 +1,6 @@
 'use server'
 
-import { randomUUID } from 'crypto'
+import { randomBytes, randomUUID } from 'crypto'
 import { revalidatePath } from 'next/cache'
 import { saveKunde } from '@/app/actions/kunden'
 import { requireStaffAndServiceRole } from '@/lib/auth/require-staff-service-role'
@@ -17,6 +17,7 @@ import {
   STAND_REIHE,
   standNachErgebnis,
   type AkquiseAktivitaet,
+  WEB_ABSCHNITT_LABEL,
   type AkquiseStand,
   type AkquiseZeile,
 } from '@/lib/akquise/model'
@@ -114,7 +115,60 @@ export async function ladeAkquiseVerlauf(id: string): Promise<Ok<{ verlauf: Akqu
     logDbError('akquise/actions:verlauf', error)
     return { ok: false, message: 'Verlauf konnte nicht geladen werden.' }
   }
-  return { ok: true, verlauf: (data ?? []) as AkquiseAktivitaet[] }
+  const verlauf = (data ?? []) as AkquiseAktivitaet[]
+
+  // Lese-Historie: Zustellung, Öffnungen/Klicks (echt oder automatisch) und Website-Besuche
+  const [zeile, ev, web] = await Promise.all([
+    g.db.from('akquise_verwaltungen').select('mail_email_log_id').eq('id', id).maybeSingle(),
+    g.db
+      .from('akquise_mail_ereignisse')
+      .select('id, typ, zeit, sekunden_nach_zustellung, automatisch, link')
+      .eq('verwaltung_id', id)
+      .order('zeit', { ascending: false })
+      .limit(100),
+    g.db
+      .from('akquise_web_besuche')
+      .select('id, beginn, sekunden, scroll_max, abschnitte, seiten, mit_einwilligung')
+      .eq('verwaltung_id', id)
+      .order('beginn', { ascending: false })
+      .limit(50),
+  ])
+  if (ev.error) logDbError('akquise/actions:verlauf-mail', ev.error)
+  if (web.error) logDbError('akquise/actions:verlauf-web', web.error)
+  const logId = (zeile.data as { mail_email_log_id: string | null } | null)?.mail_email_log_id
+  if (logId) {
+    const { data: l } = await g.db.from('email_log').select('zugestellt_am').eq('id', logId).maybeSingle()
+    const zu = (l as { zugestellt_am: string | null } | null)?.zugestellt_am
+    if (zu) verlauf.push({ id: `zu-${logId}`, art: 'zugestellt', ergebnis: null, notiz: null, erstellt_von_name: null, created_at: zu })
+  }
+  const dauer = (s: number | null) => (s == null ? '' : s < 120 ? `${s} Sek. nach Zustellung` : s < 7200 ? `${Math.round(s / 60)} Min. nach Zustellung` : `${Math.round(s / 3600)} Std. nach Zustellung`)
+  for (const e of (ev.data ?? []) as Array<{ id: string; typ: string; zeit: string; sekunden_nach_zustellung: number | null; automatisch: boolean; link: string | null }>) {
+    const klick = e.typ === 'klick'
+    verlauf.push({
+      id: `ev-${e.id}`,
+      art: e.automatisch ? 'auto' : klick ? 'klick' : 'gelesen',
+      ergebnis: e.automatisch ? (klick ? 'Link automatisch aufgerufen' : 'automatisch geöffnet') : null,
+      notiz:
+        [dauer(e.sekunden_nach_zustellung), klick && e.link ? `Link: ${e.link}` : '', e.automatisch ? 'Scanner oder Apple-Vorabladen – kein echtes Lesen' : '']
+          .filter(Boolean)
+          .join(' · ') || null,
+      erstellt_von_name: null,
+      created_at: e.zeit,
+    })
+  }
+  for (const w of (web.data ?? []) as Array<{ id: string; beginn: string; sekunden: number; scroll_max: number; abschnitte: string[]; seiten: string[]; mit_einwilligung: boolean }>) {
+    const teile = w.mit_einwilligung
+      ? [
+          w.sekunden ? `${w.sekunden >= 120 ? `${Math.round(w.sekunden / 60)} Min.` : `${w.sekunden} Sek.`} auf der Seite` : 'nur kurz',
+          w.scroll_max ? `${w.scroll_max} % gescrollt` : '',
+          w.abschnitte.length ? `gelesen: ${w.abschnitte.map((x) => WEB_ABSCHNITT_LABEL[x] ?? x).join(', ')}` : '',
+          w.seiten.length > 1 ? `Seiten: ${w.seiten.join(', ')}` : '',
+        ]
+      : ['Dauer unbekannt (Cookies nicht zugestimmt)']
+    verlauf.push({ id: `web-${w.id}`, art: 'website', ergebnis: null, notiz: teile.filter(Boolean).join(' · '), erstellt_von_name: null, created_at: w.beginn })
+  }
+  verlauf.sort((a, b) => (a.created_at < b.created_at ? 1 : -1))
+  return { ok: true, verlauf }
 }
 
 /** Brief abhaken (heute) oder zurücknehmen — auch für mehrere auf einmal. */
@@ -289,13 +343,16 @@ function akquiseImpressumHtml(): string {
   return `<p style="font-size:12px;color:${AKQ_LEISE};margin:14px 0 0;line-height:1.55;font-family:${AKQ_SCHRIFT};">${escHtml(MARKE.name)}<br/>${escHtml(`${f.strasse} ${f.hausnummer}`)}, ${escHtml(`${f.plz} ${f.ort}`)}<br/>Telefon ${escHtml(f.telefon)} · <a href="mailto:${escHtml(f.email)}" style="color:${AKQ_LEISE};">${escHtml(f.email)}</a> · <a href="https://${escHtml(web)}" style="color:${AKQ_LEISE};">${escHtml(web)}</a></p>`
 }
 
-/** Knopf zur HV-Seite der Website (mit UTM, damit Besuche aus dem Mailing messbar sind). */
-function akquiseWebsiteKnopf(): string {
-  const url = `https://${MARKE.websiteHost}/verwaltung?utm_source=akquise&utm_medium=email&utm_campaign=erstkontakt`
+/**
+ * Knopf zur Website (mit UTM). Mit `webToken` persönlicher Link (?t=…): Die Website ordnet den Besuch
+ * der Verwaltung zu (Interesse-Signal). Kopie und Vorschau bekommen keinen Token, damit eigene Klicks nicht zählen.
+ */
+function akquiseWebsiteKnopf(webToken?: string): string {
+  const url = `https://${MARKE.websiteHost}/?utm_source=akquise&utm_medium=email&utm_campaign=erstkontakt${webToken ? `&t=${encodeURIComponent(webToken)}` : ''}`
   return `<table cellpadding="0" cellspacing="0" role="presentation" style="margin:20px 0 4px;"><tr><td style="background:#0B1F3A;border-radius:10px;"><a href="${url}" style="display:inline-block;padding:12px 22px;font-size:15px;font-weight:700;color:#FFFFFF;text-decoration:none;font-family:${AKQ_SCHRIFT};">So arbeiten wir – zur Website</a></td></tr></table>`
 }
 
-async function akquiseMailHtml(z: AkquiseZeile, bodyHtml: string, emailLogId?: string) {
+async function akquiseMailHtml(z: AkquiseZeile, bodyHtml: string, emailLogId?: string, webToken?: string) {
   const branding = await getMailBranding()
   const absatz = `font-size:15px;color:${AKQ_TEXT};line-height:1.6;font-family:${AKQ_SCHRIFT};`
   const inhalt = plainTextToMailParagraphs(bodyHtml)
@@ -304,7 +361,7 @@ async function akquiseMailHtml(z: AkquiseZeile, bodyHtml: string, emailLogId?: s
     `<div style="${absatz}">`,
     `<p style="margin:0 0 12px;">${akquiseAnrede(z)}</p>`,
     inhalt,
-    akquiseWebsiteKnopf(),
+    akquiseWebsiteKnopf(webToken),
     `<p style="margin:16px 0 0;">Viele Grüße<br/><strong>${escHtml(MARKE.team)}</strong></p>`,
     `</div>`,
   ].join('')
@@ -313,6 +370,24 @@ async function akquiseMailHtml(z: AkquiseZeile, bodyHtml: string, emailLogId?: s
     skipMeinBaerenwaldPs: true,
     fussHtml: akquiseImpressumHtml(),
   })
+}
+
+/** Kurzer, nicht erratbarer Token je Verwaltung für den Website-Link (bleibt bei weiteren Mails gleich). */
+async function akquiseWebToken(
+  g: Awaited<ReturnType<typeof requireStaffAndServiceRole>> & { ok: true },
+  id: string
+): Promise<string | null> {
+  const { data, error } = await g.db.from('akquise_verwaltungen').select('web_token').eq('id', id).maybeSingle()
+  if (error) logDbError('akquise/actions:web-token', error)
+  const vorhanden = (data as { web_token: string | null } | null)?.web_token
+  if (vorhanden) return vorhanden
+  const token = randomBytes(9).toString('base64url')
+  const { error: e2 } = await g.db.from('akquise_verwaltungen').update({ web_token: token }).eq('id', id)
+  if (e2) {
+    logDbError('akquise/actions:web-token-speichern', e2)
+    return null
+  }
+  return token
 }
 
 export async function vorschauAkquiseMail(id: string, bodyHtml: string): Promise<Ok<{ html: string }>> {
@@ -336,12 +411,13 @@ export async function sendeAkquiseMail(
   if (!input.betreff.trim()) return { ok: false, message: 'Betreff fehlt.' }
   if (!input.bodyHtml.replace(/<[^>]+>/g, '').trim()) return { ok: false, message: 'Nachricht fehlt.' }
   const emailLogId = randomUUID()
+  const webToken = await akquiseWebToken(g, z.id)
   const r = await sendMail({
     typ: 'freitext_akquise',
     an,
     anName: z.firma,
     betreff: input.betreff.trim(),
-    html: await akquiseMailHtml(z, input.bodyHtml, emailLogId),
+    html: await akquiseMailHtml(z, input.bodyHtml, emailLogId, webToken ?? undefined),
     kontextTyp: 'akquise',
     emailLogId,
   })

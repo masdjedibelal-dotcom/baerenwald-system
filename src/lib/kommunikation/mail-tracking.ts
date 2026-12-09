@@ -1,5 +1,6 @@
 import { logDbError } from '@/lib/errors/log-db-error'
 import { supabaseAdmin } from '@/lib/supabase-admin'
+import { akquiseMailEreignis } from '@/lib/akquise/interesse-mail'
 
 /** Resend-Status-Events → Spalten in email_log (+ Akquise-Zeile). */
 export const MAIL_STATUS_EVENTS = new Set([
@@ -17,7 +18,9 @@ type StatusEvent = {
   data?: {
     email_id?: string
     bounce?: { message?: string; type?: string; subType?: string }
-    click?: { link?: string }
+    click?: { link?: string; userAgent?: string; ipAddress?: string }
+    /** nicht in den SDK-Typen, wird aber teils mitgeliefert */
+    open?: { userAgent?: string; ipAddress?: string }
   }
 }
 
@@ -114,6 +117,15 @@ export async function verarbeiteMailStatusEvent(body: StatusEvent): Promise<{ ok
       if (typeof patch.klicks === 'number') zp.mail_klicks = patch.klicks
       const { error: e4 } = await supabaseAdmin.from('akquise_verwaltungen').update(zp).eq('id', (z as { id: string }).id)
       if (e4) logDbError('mail-tracking:akquise', e4)
+    }
+    if (body.type === 'email.opened' || body.type === 'email.clicked') {
+      await akquiseMailEreignis({
+        emailLogId: l.id,
+        typ: body.type === 'email.opened' ? 'oeffnung' : 'klick',
+        zeit,
+        zugestelltAm: l.zugestellt_am,
+        daten: body.type === 'email.opened' ? body.data?.open : body.data?.click,
+      })
     }
   }
   return { ok: true }

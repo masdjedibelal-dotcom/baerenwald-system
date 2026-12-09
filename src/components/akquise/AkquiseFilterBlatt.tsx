@@ -6,6 +6,7 @@ import { MockSegment } from '@/components/mock-ui/MockSegment'
 import { MockSelect } from '@/components/mock-ui/MockForm'
 import {
   GROESSE_LABEL,
+  INTERESSE_LABEL,
   STAND_LABEL,
   STAND_REIHE,
   WELLE_LABEL,
@@ -144,6 +145,12 @@ export function AkquiseFilterBlatt({
             (v) => onChange(mitEinzelWert(wert, 'wiedervorlage', v)),
             'Wiedervorlage'
           )}
+        </Zeile>
+      </Abschnitt>
+
+      <Abschnitt titel="Interesse nach der Mail">
+        <Zeile label="Interesse">
+          {auswahl('interesse', [['heiss', 'Heiß (zuerst anrufen)'], ...(Object.entries(INTERESSE_LABEL) as Array<[string, string]>)])}
         </Zeile>
       </Abschnitt>
 

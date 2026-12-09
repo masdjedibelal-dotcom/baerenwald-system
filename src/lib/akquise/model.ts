@@ -116,6 +116,18 @@ export type AkquiseZeile = {
   mail_status: string | null
   mail_oeffnungen: number
   mail_klicks: number
+  /** Interesse-Signal (automatische Öffnungen/Klicks von Scannern und Apple-Vorabladen herausgerechnet) */
+  mail_echte_oeffnungen: number
+  mail_auto_oeffnungen: number
+  mail_oeffnung_tage: number
+  mail_echte_klicks: number
+  mail_netze: number
+  web_besuche: number
+  web_sekunden: number
+  web_scroll_max: number
+  web_abschnitte: string[]
+  web_zuletzt: string | null
+  interesse_zuletzt: string | null
   anrufe: number
   zuletzt_angerufen_am: string | null
   wiedervorlage: string | null
@@ -124,11 +136,11 @@ export type AkquiseZeile = {
 }
 
 export const AKQUISE_SPALTEN =
-  'id, nr, welle, firma, name_google, strasse, plz, ort, anschrift, telefon, website, email, email_quelle, email_alternativen, instagram, facebook, linkedin, ansprechpartner, impressum_url, typ, typ_grund, google_kategorie, bewertung, bewertungen_anzahl, maps_url, groesse, groesse_geschaetzt, stand, ergebnis, notiz, hinweis, brief_am, mail_am, mail_status, mail_oeffnungen, mail_klicks, anrufe, zuletzt_angerufen_am, wiedervorlage, kunde_id, updated_at'
+  'id, nr, welle, firma, name_google, strasse, plz, ort, anschrift, telefon, website, email, email_quelle, email_alternativen, instagram, facebook, linkedin, ansprechpartner, impressum_url, typ, typ_grund, google_kategorie, bewertung, bewertungen_anzahl, maps_url, groesse, groesse_geschaetzt, stand, ergebnis, notiz, hinweis, brief_am, mail_am, mail_status, mail_oeffnungen, mail_klicks, mail_echte_oeffnungen, mail_auto_oeffnungen, mail_oeffnung_tage, mail_echte_klicks, mail_netze, web_besuche, web_sekunden, web_scroll_max, web_abschnitte, web_zuletzt, interesse_zuletzt, anrufe, zuletzt_angerufen_am, wiedervorlage, kunde_id, updated_at'
 
 export type AkquiseAktivitaet = {
   id: string
-  art: 'brief' | 'mail' | 'anruf' | 'notiz' | 'stand'
+  art: 'brief' | 'mail' | 'anruf' | 'notiz' | 'stand' | 'zugestellt' | 'gelesen' | 'auto' | 'klick' | 'website'
   ergebnis: string | null
   notiz: string | null
   erstellt_von_name: string | null
@@ -136,6 +148,59 @@ export type AkquiseAktivitaet = {
 }
 
 /* ---------- Filter ---------- */
+
+/** Interesse nach einer Akquise-Mail – von kalt bis intensiv gelesen. */
+export type Interesse = 'intensiv' | 'website' | 'mehrfach' | 'geoeffnet' | 'kalt'
+
+export const INTERESSE_LABEL: Record<Interesse, string> = {
+  intensiv: 'Intensiv gelesen',
+  website: 'Website besucht',
+  mehrfach: 'Mehrfach geöffnet',
+  geoeffnet: 'Geöffnet',
+  kalt: 'Nicht geöffnet',
+}
+
+/** „Heiß“ = lohnt den Anruf zuerst. */
+export const INTERESSE_HEISS: Interesse[] = ['intensiv', 'website', 'mehrfach']
+
+export function interesse(z: AkquiseZeile): Interesse | null {
+  if (!z.mail_am && !z.web_besuche) return null
+  if (z.web_sekunden >= 60 || z.web_scroll_max >= 60 || z.web_besuche >= 2) return 'intensiv'
+  if (z.web_besuche >= 1 || z.mail_echte_klicks >= 1) return 'website'
+  if (z.mail_oeffnung_tage >= 2 || z.mail_echte_oeffnungen >= 3 || z.mail_netze >= 2) return 'mehrfach'
+  if (z.mail_echte_oeffnungen >= 1) return 'geoeffnet'
+  return 'kalt'
+}
+
+/** Abschnitt-IDs der Website → lesbare Namen */
+export const WEB_ABSCHNITT_LABEL: Record<string, string> = {
+  problem: 'Fallbeispiel',
+  leistungen: 'Leistungen',
+  ablauf: 'Ablauf',
+  haus: 'Funktionen',
+  rollen: 'Rollen',
+  'was-teo-ist': 'Was TEO ist',
+  start: 'So fangen wir an',
+  faq: 'FAQ',
+  ratgeber: 'Ratgeber',
+  kontakt: 'Kontakt',
+}
+
+export function interesseDetails(z: AkquiseZeile): string {
+  const t: string[] = []
+  if (z.mail_echte_oeffnungen) t.push(`${z.mail_echte_oeffnungen}× gelesen` + (z.mail_oeffnung_tage > 1 ? ` an ${z.mail_oeffnung_tage} Tagen` : ''))
+  if (z.mail_netze > 1) t.push(`von ${z.mail_netze} verschiedenen Orten`)
+  if (z.mail_auto_oeffnungen) t.push(`${z.mail_auto_oeffnungen}× automatisch geöffnet (Scanner/Apple, zählt nicht)`)
+  if (z.mail_echte_klicks) t.push(`${z.mail_echte_klicks}× auf einen Link geklickt`)
+  if (z.web_besuche) {
+    let w = `${z.web_besuche}× auf der Website`
+    if (z.web_sekunden) w += `, ${z.web_sekunden >= 120 ? `${Math.round(z.web_sekunden / 60)} Min.` : `${z.web_sekunden} Sek.`}`
+    if (z.web_scroll_max) w += `, ${z.web_scroll_max} % gescrollt`
+    t.push(w)
+  }
+  if (z.web_abschnitte?.length) t.push(`gelesen: ${z.web_abschnitte.map((a) => WEB_ABSCHNITT_LABEL[a] ?? a).join(', ')}`)
+  return t.join(' · ')
+}
 
 export type AkquiseFilter = {
   welle: string[]
@@ -149,6 +214,7 @@ export type AkquiseFilter = {
   ergebnis: string[]
   wiedervorlage: Array<'faellig' | 'woche' | 'keine'>
   bewertung: Array<'4plus' | 'unter4' | 'ohne'>
+  interesse: Array<Interesse | 'heiss'>
 }
 
 export const LEERER_FILTER: AkquiseFilter = {
@@ -163,6 +229,7 @@ export const LEERER_FILTER: AkquiseFilter = {
   ergebnis: [],
   wiedervorlage: [],
   bewertung: [],
+  interesse: [],
 }
 
 export type FilterGruppe = keyof AkquiseFilter
@@ -213,6 +280,10 @@ export function passtGruppe(z: AkquiseZeile, gruppe: FilterGruppe, werte: string
         if (w === 'faellig') return Boolean(z.wiedervorlage && z.wiedervorlage <= heute)
         if (w === 'woche') return Boolean(z.wiedervorlage && z.wiedervorlage <= inWoche)
         return !z.wiedervorlage
+      case 'interesse': {
+        const i = interesse(z)
+        return w === 'heiss' ? Boolean(i && INTERESSE_HEISS.includes(i)) : i === w
+      }
       case 'bewertung':
         if (w === 'ohne') return z.bewertung == null
         if (w === '4plus') return (z.bewertung ?? 0) >= 4
@@ -276,6 +347,11 @@ export const FILTER_GRUPPEN: Array<{ key: FilterGruppe; label: string; optionen:
       ['woche', 'In den nächsten 7 Tagen'],
       ['keine', 'Ohne Wiedervorlage'],
     ],
+  },
+  {
+    key: 'interesse',
+    label: 'Interesse',
+    optionen: [['heiss', 'Heiß (zuerst anrufen)'], ...(Object.entries(INTERESSE_LABEL) as Array<[string, string]>)],
   },
   {
     key: 'bewertung',
