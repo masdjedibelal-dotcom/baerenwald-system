@@ -114,6 +114,9 @@ export type AkquiseZeile = {
   mail_am: string | null
   /** Stand der letzten Mail (Resend-Webhook): gesendet | zugestellt | geoeffnet | geklickt | verzoegert | unzustellbar | spam */
   mail_status: string | null
+  /** Vorlage der Akquise-Mail (für die Auswertung je Vorlage) */
+  mail_vorlage_id: string | null
+  mail_vorlage_name: string | null
   mail_oeffnungen: number
   mail_klicks: number
   /** Interesse-Signal (automatische Öffnungen/Klicks von Scannern und Apple-Vorabladen herausgerechnet) */
@@ -136,7 +139,7 @@ export type AkquiseZeile = {
 }
 
 export const AKQUISE_SPALTEN =
-  'id, nr, welle, firma, name_google, strasse, plz, ort, anschrift, telefon, website, email, email_quelle, email_alternativen, instagram, facebook, linkedin, ansprechpartner, impressum_url, typ, typ_grund, google_kategorie, bewertung, bewertungen_anzahl, maps_url, groesse, groesse_geschaetzt, stand, ergebnis, notiz, hinweis, brief_am, mail_am, mail_status, mail_oeffnungen, mail_klicks, mail_echte_oeffnungen, mail_auto_oeffnungen, mail_oeffnung_tage, mail_echte_klicks, mail_netze, web_besuche, web_sekunden, web_scroll_max, web_abschnitte, web_zuletzt, interesse_zuletzt, anrufe, zuletzt_angerufen_am, wiedervorlage, kunde_id, updated_at'
+  'id, nr, welle, firma, name_google, strasse, plz, ort, anschrift, telefon, website, email, email_quelle, email_alternativen, instagram, facebook, linkedin, ansprechpartner, impressum_url, typ, typ_grund, google_kategorie, bewertung, bewertungen_anzahl, maps_url, groesse, groesse_geschaetzt, stand, ergebnis, notiz, hinweis, brief_am, mail_am, mail_status, mail_vorlage_id, mail_vorlage_name, mail_oeffnungen, mail_klicks, mail_echte_oeffnungen, mail_auto_oeffnungen, mail_oeffnung_tage, mail_echte_klicks, mail_netze, web_besuche, web_sekunden, web_scroll_max, web_abschnitte, web_zuletzt, interesse_zuletzt, anrufe, zuletzt_angerufen_am, wiedervorlage, kunde_id, updated_at'
 
 export type AkquiseAktivitaet = {
   id: string

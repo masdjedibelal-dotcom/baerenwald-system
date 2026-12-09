@@ -185,7 +185,7 @@ export function AkquiseMailSheet({
   async function senden() {
     if (!zeile) return
     setBusy(true)
-    const r = await sendeAkquiseMail(zeile.id, { an, betreff, bodyHtml: body })
+    const r = await sendeAkquiseMail(zeile.id, { an, betreff, bodyHtml: body, vorlageId: vorlageId || null })
     setBusy(false)
     if (!r.ok) {
       toast.error(r.message)

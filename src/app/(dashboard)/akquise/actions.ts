@@ -429,7 +429,7 @@ export async function vorschauAkquiseMail(id: string, bodyHtml: string): Promise
 
 export async function sendeAkquiseMail(
   id: string,
-  input: { an: string; betreff: string; bodyHtml: string }
+  input: { an: string; betreff: string; bodyHtml: string; vorlageId?: string | null }
 ): Promise<Ok<{ zeile: AkquiseZeile }>> {
   const g = await gate()
   if (!g.ok) return g
@@ -460,6 +460,16 @@ export async function sendeAkquiseMail(
   }
   if (!z.email) patch.email = an
   if (z.stand === 'offen') patch.stand = 'angeschrieben'
+  // Vorlage merken (Auswertung je Vorlage); ohne Vorlage = frei geschrieben
+  patch.mail_vorlage_id = null
+  patch.mail_vorlage_name = null
+  if (input.vorlageId) {
+    const { data: v } = await g.db.from('kommunikation_mail_vorlagen').select('id, name').eq('id', input.vorlageId).maybeSingle()
+    if (v) {
+      patch.mail_vorlage_id = (v as { id: string }).id
+      patch.mail_vorlage_name = (v as { name: string }).name
+    }
+  }
   const neu = await aendern(g, id, patch)
   await aktivitaet(g, id, 'mail', { notiz: `${input.betreff.trim()} · an ${an}`, emailLogId: r.emailLogId ?? emailLogId })
   return neu ? { ok: true, zeile: neu } : { ok: false, message: 'Mail gesendet, Häkchen konnte nicht gesetzt werden.' }

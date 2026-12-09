@@ -33,6 +33,7 @@ import {
   mailStatusTitel,
 } from '@/lib/akquise/model'
 import { AkquiseDetailSheet } from '@/components/akquise/AkquiseDetailSheet'
+import { AkquiseAuswertungSheet } from '@/components/akquise/AkquiseAuswertungSheet'
 import { AkquiseFilterBlatt, einzelWert, mitEinzelWert } from '@/components/akquise/AkquiseFilterBlatt'
 import { AkquiseAnrufSheet, AkquiseMailSheet } from '@/components/akquise/AkquiseAktionSheets'
 
@@ -54,6 +55,7 @@ export function AkquiseListeClient({ start }: { start: AkquiseZeile[] }) {
   const [filter, setFilter] = useState<AkquiseFilter>(STANDARD_FILTER)
   const [suche, setSuche] = useState('')
   const [blatt, setBlatt] = useState(false)
+  const [auswertung, setAuswertung] = useState(false)
   /** Einzelner Filter: kleines Popover am Chip, wirkt sofort. Nur „Alle Filter“ öffnet das Blatt. */
   const [pop, setPop] = useState<FilterGruppe | null>(null)
   const chipRefs = useRef<Partial<Record<FilterGruppe, HTMLSpanElement | null>>>({})
@@ -309,7 +311,12 @@ export function AkquiseListeClient({ start }: { start: AkquiseZeile[] }) {
             <span className="akq-faellig">{kennzahlen.faellig} Wiedervorlage fällig</span>
           </>
         ) : null}
+        {' · '}
+        <MockBtn type="button" kind="ghost" sm className="akq-aw-link" onClick={() => setAuswertung(true)}>
+          Auswertung je Vorlage
+        </MockBtn>
       </p>
+      <AkquiseAuswertungSheet open={auswertung} zeilen={zeilen} onClose={() => setAuswertung(false)} />
 
       {ausgewaehlt.length ? (
         <div className="bulkbar">

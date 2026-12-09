@@ -61,7 +61,7 @@ function CompactKpi({
 
 export function DashboardMarketingCard({ data }: { data: DashboardMarketingSnapshot }) {
   const isMobile = useIsMobile()
-  const [tab, setTab] = useState<'marketing' | 'sichtbarkeit' | 'social' | 'ads' | 'website'>('marketing')
+  const [tab, setTab] = useState<'marketing' | 'sichtbarkeit' | 'social' | 'ads'>('marketing')
   const [errorDetail, setErrorDetail] = useState<string | null>(null)
   const [funnelOpen, setFunnelOpen] = useState(false)
   /** Meistgesucht: Sortierung (Klicks/Impressionen, absteigend/aufsteigend) und Seite */
@@ -152,7 +152,7 @@ export function DashboardMarketingCard({ data }: { data: DashboardMarketingSnaps
       actions={
         <div className="seg" role="group" aria-label="Marketing-Bereich">
           <MockBtn className={tab === 'marketing' ? 'on' : undefined} type="button" onClick={() => setTab('marketing')}>
-            Marketing
+            {istTeo ? 'Website' : 'Marketing'}
           </MockBtn>
           <MockBtn className={tab === 'sichtbarkeit' ? 'on' : undefined} type="button" onClick={() => setTab('sichtbarkeit')}>
             Sichtbarkeit
@@ -160,11 +160,6 @@ export function DashboardMarketingCard({ data }: { data: DashboardMarketingSnaps
           {MARKE.profile.length ? (
             <MockBtn className={tab === 'social' ? 'on' : undefined} type="button" onClick={() => setTab('social')}>
               Social Media
-            </MockBtn>
-          ) : null}
-          {istTeo ? (
-            <MockBtn className={tab === 'website' ? 'on' : undefined} type="button" onClick={() => setTab('website')}>
-              Website
             </MockBtn>
           ) : null}
           {istTeo ? (
@@ -176,9 +171,7 @@ export function DashboardMarketingCard({ data }: { data: DashboardMarketingSnaps
       }
       bodyClassName="pt-1"
     >
-        {tab === 'website' ? (
-          <WebsiteTab />
-        ) : tab === 'ads' ? (
+        {tab === 'ads' ? (
           <AdsTab />
         ) : tab === 'social' ? (
           <SocialProfileTab />
@@ -244,6 +237,12 @@ export function DashboardMarketingCard({ data }: { data: DashboardMarketingSnaps
                 </>
               ) : null}
             </div>
+            {/* TEO: Website-Auswertung (Herkunft, Orte, Geräte, Seiten) direkt unter den Kennzahlen – ein Reiter */}
+            {istTeo ? (
+              <div className="mkt-website-details">
+                <WebsiteTab />
+              </div>
+            ) : null}
           </>
         ) : (
           <>

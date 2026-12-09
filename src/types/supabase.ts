@@ -141,6 +141,8 @@ export type Database = {
         Row: {
           mail_email_log_id: string | null
           mail_status: string | null
+          mail_vorlage_id: string | null
+          mail_vorlage_name: string | null
           mail_oeffnungen: number
           mail_klicks: number
           web_token: string | null
@@ -200,6 +202,8 @@ export type Database = {
         Insert: {
           mail_email_log_id?: string | null
           mail_status?: string | null
+          mail_vorlage_id?: string | null
+          mail_vorlage_name?: string | null
           mail_oeffnungen?: number
           mail_klicks?: number
           web_token?: string | null
@@ -259,6 +263,8 @@ export type Database = {
         Update: {
           mail_email_log_id?: string | null
           mail_status?: string | null
+          mail_vorlage_id?: string | null
+          mail_vorlage_name?: string | null
           mail_oeffnungen?: number
           mail_klicks?: number
           web_token?: string | null
