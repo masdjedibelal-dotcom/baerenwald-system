@@ -156,6 +156,15 @@ export async function ladeMetaAdsSnapshot(zeitraum: AdsZeitraum): Promise<AdsSna
       video_feeds: 'Video-Feed',
       instagram_explore: 'Entdecken',
       search: 'Suche',
+      facebook_reels_overlay: 'Reels-Einblendung',
+      instagram_profile_feed: 'Profil-Feed',
+      facebook_profile_feed: 'Profil-Feed',
+      instream_video: 'In-Stream-Video',
+      right_hand_column: 'Rechte Spalte',
+      an_classic: 'Apps & Websites',
+      rewarded_video: 'Belohnungsvideo',
+      instagram_search: 'Suche',
+      threads_feed: 'Threads',
     }
     const GERAET: Record<string, string> = { iphone: 'iPhone', android_smartphone: 'Android-Handy', ipad: 'iPad', android_tablet: 'Android-Tablet', desktop: 'Computer', other: 'Sonstige' }
     const vonYmd =
@@ -166,7 +175,7 @@ export async function ladeMetaAdsSnapshot(zeitraum: AdsZeitraum): Promise<AdsSna
       aufteilung('Alter', 'age', (r) => r.age),
       aufteilung('Geschlecht', 'gender', (r) => GESCHLECHT[r.gender] ?? r.gender),
       aufteilung('Region', 'region', (r) => r.region, 10),
-      aufteilung('Plattform & Platzierung', 'publisher_platform,platform_position', (r) => `${PLATZ[r.publisher_platform] ?? r.publisher_platform} · ${PLATZ[r.platform_position] ?? r.platform_position}`),
+      aufteilung('Plattform & Platzierung', 'publisher_platform,platform_position', (r) => `${PLATZ[r.publisher_platform] ?? r.publisher_platform} · ${PLATZ[r.platform_position] ?? r.platform_position.replace(/_/g, ' ')}`),
       aufteilung('Gerät', 'impression_device', (r) => GERAET[r.impression_device] ?? r.impression_device),
       fetchPostHogMetaErgebnisse(vonYmd).catch((e) => ({ ok: false as const, error: String(e) })),
     ])
