@@ -8,7 +8,15 @@ import { ladeWebsiteDetails } from '@/app/(dashboard)/website-actions'
 
 /** Abschnitt-IDs der Startseite → Namen */
 const ABSCHNITT: Record<string, string> = {
-  problem: 'Fallbeispiel Wasserschaden',
+  wer: 'Wer wir sind',
+  praxisfall: 'So arbeiten Sie mit uns (Praxisfall)',
+  portal: 'Jeder sieht, was ihn betrifft',
+  nutzen: 'Mehr Zeit für Ihre Eigentümer',
+  regeln: 'Ihre Regeln',
+  praxisfaelle: 'Praxisfälle',
+  'per-mail': 'Lieber per E-Mail',
+  geschichte: 'Woher wir kommen',
+  problem: 'Fallbeispiel Wasserschaden (alt)',
   leistungen: 'Was wir übernehmen',
   ablauf: 'So arbeiten wir',
   haus: 'Alles zum Haus (Funktionen)',
@@ -20,7 +28,7 @@ const ABSCHNITT: Record<string, string> = {
   kontakt: 'Kontakt',
 }
 
-const SEITE: Record<string, string> = { '/': 'Startseite', '/rechner': 'Anfrage', '/kontakt': 'Anfrage', '/impressum': 'Impressum', '/datenschutz': 'Datenschutz', '/ratgeber': 'Ratgeber' }
+const SEITE: Record<string, string> = { '/': 'Startseite', '/rechner': 'Anfrage', '/kontakt': 'Anfrage', '/impressum': 'Impressum', '/datenschutz': 'Datenschutz', '/ratgeber': 'Ratgeber', '/so-arbeiten-wir': 'So arbeiten wir', '/das-portal': 'Portal', '/ueber-uns': 'Über uns' }
 
 function zeit(s: number | null): string {
   if (s == null) return '—'
